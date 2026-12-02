@@ -145,7 +145,7 @@ window.addEventListener('error',function(e){var m=document.getElementById('main'
    Programm und Daten sind getrennt. Die Daten liegen IMMER unter demselben Schlüssel (KEY).
    Ein Update ändert nur dieses Programm. Beim Start wird der Datenstand nur ERGÄNZT (migrate),
    nie gelöscht. Vor jeder Umstellung (Schema-Wechsel) und einmal täglich wird eine Sicherung angelegt. */
-const KEY='s4begleiter.v1',SCHEMA=2,APPVER='1.3';
+const KEY='s4begleiter.v1',SCHEMA=2,APPVER='1.4';
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const parse=s=>{const [y,m,d]=String(s).slice(0,10).split('-').map(Number);return new Date(y,m-1,d)};
@@ -257,6 +257,10 @@ function memo(o){ // aktuelle Blockade + Rückblick auf frühere Blockaden
   return out;
 }
 
+function upcoming(){const t=today(),map=new Map();
+  for(const w of S.workshops)for(const d of nextDates(w,2))map.set(w.id+d,{w,d,time:w.time,ort:w.ort,mId:null});
+  for(const m of S.meetings){const w=ws(m.wsId);if(w&&m.date>=t)map.set(w.id+m.date,{w,d:m.date,time:m.time||w.time,ort:m.ort||w.ort,mId:m.id})}
+  return [...map.values()].sort((a,b)=>(a.d+(a.time||'')).localeCompare(b.d+(b.time||'')))}
 function nextDates(w,n){
   if(!w.start||w.rhythm==='none'||!RHY[w.rhythm])return[];
   let d=parse(w.start);const t=parse(today()),out=[];let g=0;
@@ -290,9 +294,7 @@ const list=(rows,emptyTxt)=>`<ul class="list">${rows.length?rows.join(''):`<li c
 const byDue=(a,b)=>(a.due||'9999').localeCompare(b.due||'9999');
 
 function vStart(){
-  const t=today(),up=[];
-  for(const w of S.workshops)for(const d of nextDates(w,2))up.push({w,d});
-  up.sort((a,b)=>a.d.localeCompare(b.d));
+  const t=today(),up=upcoming();
   const due=S.items.filter(i=>i.status!=='erledigt'&&i.status!=='blockiert'&&i.due&&i.due<=addD(t,7)).sort(byDue);
   const blk=S.items.filter(i=>i.status==='blockiert');
   const openFb=S.feedback.filter(f=>f.status!=='erledigt').length;
@@ -303,7 +305,7 @@ function vStart(){
   ${ms?`<p class="hint">Nächster Meilenstein: <b>${esc(ms.title)}</b> · ${fmt(ms.due)} (in ${dayDiff(ms.due)} Tagen)</p>`:''}
   ${blk.length?`<h2>Blockiert</h2>${list(blk.map(i=>itemRow(i,true)),'')}`:''}
   <h2>Nächste Termine</h2>
-  ${list(up.slice(0,6).map(({w,d})=>`<li class="row"><button class="tx" data-a="ws-open" data-id="${esc(w.id)}"><b>${dot(w)}${esc(w.name)}</b><span class="meta">${fmt(d)}${w.time?' · '+esc(w.time)+' Uhr':''}${d===t?' · <b>heute</b>':''}</span></button></li>`),'Keine Termine. Lege bei einem Workshop Rhythmus und Startdatum fest.')}
+  ${list(up.slice(0,8).map(u=>`<li class="row"><button class="tx" data-a="${u.mId?'mt-edit':'ws-open'}" data-id="${esc(u.mId||u.w.id)}"><b>${dot(u.w)}${esc(u.w.name)}</b><span class="meta">${u.d===t?'<b>heute</b> · ':''}${fmt(u.d)}${u.time?' · '+esc(u.time)+' Uhr':''}${u.ort?' · '+esc(u.ort):''}${u.mId?'':' · aus Rhythmus'}</span></button></li>`),'Keine Termine. Lege im Workshop einen Termin an oder trage Rhythmus und Startdatum ein.')}
   <h2>Fällig &amp; überfällig</h2>
   ${list(due.map(i=>itemRow(i,true)),'Nichts fällig in den nächsten 7 Tagen.')}`;
 }
@@ -313,7 +315,7 @@ function vWorkshops(){
   curWs=null;
   const cards=S.workshops.map(w=>{
     const its=S.items.filter(i=>i.wsId===w.id),open=its.filter(i=>i.status!=='erledigt').length,bl=its.filter(i=>i.status==='blockiert').length;
-    const nx=nextDates(w,1)[0];
+    const nx=(upcoming().find(u=>u.w.id===w.id)||{}).d;
     return `<button class="wc" data-a="ws-open" data-id="${esc(w.id)}"><h3>${dot(w)}${esc(w.name)}</h3><p>${esc(RHY[w.rhythm]||'')}${nx?' · nächster: '+fmt(nx):''}</p>
     <div class="n"><span><b>${open}</b>offen</span>${bl?`<span class="late"><b>${bl}</b>blockiert</span>`:''}<span><b>${S.meetings.filter(m=>m.wsId===w.id).length}</b>Termine</span><span><b>${S.ideas.filter(x=>x.wsId===w.id&&!x.done).length}</b>Ideen</span></div></button>`});
   return `<h2>Workshops &amp; Projektgruppen<span class="sp"></span><button class="btn pri" data-a="ws-new">+ Workshop</button></h2>
@@ -328,10 +330,10 @@ function vWsDetail(w){
   const nx=nextDates(w,3);
   return `<button class="back" data-a="ws-back">‹ Alle Workshops</button>
   <div class="wsh"><h2>${dot(w)}${esc(w.name)}</h2><button class="btn" data-a="ws-edit" data-id="${esc(w.id)}">Bearbeiten</button></div>
-  <p class="meta">${esc(RHY[w.rhythm]||'')}${w.time?' · '+esc(w.time)+' Uhr':''}${nx.length?' · nächste: '+nx.map(fmt).join(', '):''}</p>
+  <p class="meta">${esc(RHY[w.rhythm]||'')}${w.time?' · '+esc(w.time)+' Uhr':''}${w.ort?' · '+esc(w.ort):''}${nx.length?' · nächste: '+nx.map(fmt).join(', '):''}</p>
   ${w.info?`<p class="note">${esc(w.info)}</p>`:''}
   <h2>Termine &amp; Notizen<span class="sp"></span><button class="btn pri" data-a="mt-new">+ Termin</button></h2>
-  ${list(ms.map(m=>`<li class="row"><button class="tx" data-a="mt-edit" data-id="${esc(m.id)}"><b>${fmt(m.date)}</b><span class="note">${esc(m.notes||'– noch keine Notizen –')}</span></button></li>`),'Noch keine Termine dokumentiert.')}
+  ${list(ms.map(m=>`<li class="row"><button class="tx" data-a="mt-edit" data-id="${esc(m.id)}"><b>${fmt(m.date)}${m.time?' · '+esc(m.time)+' Uhr':''}${m.date>=today()?' <span class="tag ms">geplant</span>':''}</b>${m.ort?`<span class="meta">Ort: ${esc(m.ort)}</span>`:''}<span class="note">${esc(m.notes||'– noch keine Notizen –')}</span></button></li>`),'Noch keine Termine dokumentiert.')}
   <h2>Aufgaben &amp; Meilensteine<span class="sp"></span><button class="btn pri" data-a="it-new">+ Eintrag</button></h2>
   ${list(its.map(i=>itemRow(i,false)),'Keine Einträge.')}
   <h2>Ideen<span class="sp"></span><button class="btn pri" data-a="id-new">+ Idee</button></h2>
@@ -452,9 +454,10 @@ function toast(msg,undo){const t=document.getElementById('toast');document.getEl
 document.getElementById('tundo').onclick=()=>{if(undoSnap){S=JSON.parse(undoSnap);undoSnap=null;save();render()}document.getElementById('toast').classList.remove('open')};
 
 const wsOpts=()=>S.workshops.map(w=>[w.id,w.name]);
+const MTF=[{k:'date',l:'Datum',t:'date',req:1},{k:'time',l:'Uhrzeit',t:'time'},{k:'ort',l:'Ort (Raum, Gebäude oder Teams/Online)'},{k:'notes',l:'Notizen',t:'textarea'}];
 const GRUND={k:'grund',l:'Grund der Blockade',t:'textarea',cls:'g',when:['status','blockiert'],ph:'Woran hängt es? Wer/was wird benötigt?'};
 const WSF=[{k:'name',l:'Name',req:1},{k:'color',l:'Farbe',t:'select',o:COLORS},{k:'rhythm',l:'Rhythmus',t:'select',o:Object.entries(RHY)},
-  {k:'start',l:'Erster Termin (Startdatum)',t:'date'},{k:'time',l:'Uhrzeit',t:'time'},{k:'info',l:'Beschreibung / Teilnehmer',t:'textarea'}];
+  {k:'start',l:'Erster Termin (Startdatum)',t:'date'},{k:'time',l:'Uhrzeit',t:'time'},{k:'ort',l:'Standard-Ort (Raum, Gebäude oder Teams/Online)'},{k:'info',l:'Beschreibung / Teilnehmer',t:'textarea'}];
 function itFields(wsId){return [{k:'title',l:'Titel',req:1},{k:'wsId',l:'Workshop',t:'select',o:wsOpts()},
   {k:'kind',l:'Typ',t:'select',o:[['aufgabe','Aufgabe'],['meilenstein','Meilenstein']]},{k:'status',l:'Status',t:'select',o:STATUS.map(s=>[s,s])},GRUND,
   {k:'owner',l:'Verantwortlich'},{k:'due',l:'Fällig am',t:'date'},{k:'stepstone',l:'Übergreifender Stepstone',t:'check'},
@@ -474,8 +477,8 @@ const A={
   'ws-edit':id=>{const w=ws(id);openForm('Workshop bearbeiten',WSF,w,v=>{Object.assign(w,v)},()=>{
     const n=S.items.filter(x=>x.wsId===id).length;logEv('workshop',{id:w.id,wsId:'',name:w.name},'gelöscht',`Workshop mit ${n} Einträgen gelöscht`);
     S.workshops=S.workshops.filter(x=>x.id!==id);for(const k of ['meetings','items','ideas'])S[k]=S[k].filter(x=>x.wsId!==id);curWs=null})},
-  'mt-new':()=>openForm('Termin dokumentieren',[{k:'date',l:'Datum',t:'date',req:1},{k:'notes',l:'Notizen',t:'textarea'}],{date:today()},v=>{S.meetings.push({id:uid(),wsId:curWs,...v})}),
-  'mt-edit':id=>{const m=S.meetings.find(x=>x.id===id);openForm('Termin '+fmt(m.date),[{k:'date',l:'Datum',t:'date',req:1},{k:'notes',l:'Notizen',t:'textarea'}],m,
+  'mt-new':()=>{const w=ws(curWs)||{};openForm('Neuer Termin',MTF,{date:nextDates(w,1)[0]||today(),time:w.time||'',ort:w.ort||''},v=>{S.meetings.push({id:uid(),wsId:curWs,...v})})},
+  'mt-edit':id=>{const m=S.meetings.find(x=>x.id===id);if(!m)return;openForm('Termin '+fmt(m.date)+(ws(m.wsId)?' · '+ws(m.wsId).name:''),MTF,m,
     v=>{Object.assign(m,v)},()=>{S.meetings=S.meetings.filter(x=>x.id!==id)})},
   'it-new':()=>{if(needWs())return;const w=curWs&&S.ui.tab==='workshops'?curWs:(S.ui.itWs||S.workshops[0].id);
     openForm('Neuer Eintrag',itFields(w),{wsId:w,kind:'aufgabe',status:'offen',also:[]},v=>{const o={id:uid()};v.also=(v.also||[]).filter(a=>a!==v.wsId);
