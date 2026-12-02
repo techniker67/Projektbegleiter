@@ -129,7 +129,7 @@ window.addEventListener('error',function(e){var m=document.getElementById('main'
 </head>
 <body>
 <header>
-  <h1><b>SAP S/4HANA</b> - Projektbegleiter<span class="sub" id="hsub">Workshops · Aufgaben · Stepstones</span></h1>
+  <h1><b>SAP S/4HANA</b> - Projektbegleiter<span class="sub" id="hsub">Workshops · Aufgaben · Meilensteine</span></h1>
   <button class="ib" data-a="settings" aria-label="Einstellungen und Datensicherung">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
   </button>
@@ -145,7 +145,7 @@ window.addEventListener('error',function(e){var m=document.getElementById('main'
    Programm und Daten sind getrennt. Die Daten liegen IMMER unter demselben Schlüssel (KEY).
    Ein Update ändert nur dieses Programm. Beim Start wird der Datenstand nur ERGÄNZT (migrate),
    nie gelöscht. Vor jeder Umstellung (Schema-Wechsel) und einmal täglich wird eine Sicherung angelegt. */
-const KEY='s4begleiter.v1',SCHEMA=2,APPVER='1.5';
+const KEY='s4begleiter.v1',SCHEMA=2,APPVER='1.6';
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const parse=s=>{const [y,m,d]=String(s).slice(0,10).split('-').map(Number);return new Date(y,m-1,d)};
@@ -272,7 +272,7 @@ function nextDates(w,n){
 const TABS=[['start','Start','<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'],
  ['workshops','Workshops','<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>'],
  ['aufgaben','Aufgaben','<path d="M9 6h12M9 12h12M9 18h12"/><path d="M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/>'],
- ['stepstones','Stepstones','<circle cx="5" cy="18" r="2"/><circle cx="12" cy="11" r="2"/><circle cx="19" cy="5" r="2"/><path d="M6.5 16.5l4-4M13.5 9.5l4-3"/>'],
+ ['stepstones','Meilensteine','<circle cx="5" cy="18" r="2"/><circle cx="12" cy="11" r="2"/><circle cx="19" cy="5" r="2"/><path d="M6.5 16.5l4-4M13.5 9.5l4-3"/>'],
  ['punkte','Offene Punkte','<path d="M5 21V4h11l-1.5 4L16 12H5"/>'],
  ['rueckblick','Rückblick','<path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>']];
 
@@ -284,7 +284,7 @@ function itemRow(i,showWs){
   if(i.due)meta.push(`<span class="${late?'late':''}">${fmt(i.due)}${late?' · überfällig':''}</span>`);
   if(i.status==='in Arbeit')meta.push('in Arbeit');
   return `<li class="row ${dn?'done':''} ${i.status==='blockiert'?'isblk':''}"><button class="ck" data-a="it-tog" data-id="${esc(i.id)}" aria-label="Erledigt umschalten">${dn?CHECK:''}</button>
-  <button class="tx" data-a="it-edit" data-id="${esc(i.id)}"><b>${esc(i.title)}</b><span class="meta">${i.kind==='meilenstein'?'<span class="tag ms">Meilenstein</span>':''}${i.stepstone?'<span class="tag ss">Stepstone</span>':''}${meta.join(' · ')}</span>${memo(i)}</button></li>`;
+  <button class="tx" data-a="it-edit" data-id="${esc(i.id)}"><b>${esc(i.title)}</b><span class="meta">${i.kind==='meilenstein'?'<span class="tag ms">Meilenstein</span>':''}${i.stepstone?'<span class="tag ss">übergreifend</span>':''}${meta.join(' · ')}</span>${memo(i)}</button></li>`;
 }
 function fbRow(f){
   const dn=f.status==='erledigt';
@@ -298,7 +298,7 @@ function vStart(){
   const due=S.items.filter(i=>i.status!=='erledigt'&&i.status!=='blockiert'&&i.due&&i.due<=addD(t,7)).sort(byDue);
   const blk=S.items.filter(i=>i.status==='blockiert');
   const openFb=S.feedback.filter(f=>f.status!=='erledigt').length;
-  const openIt=S.items.filter(i=>i.status!=='erledigt').length;
+  const openIt=S.items.filter(i=>i.kind!=='meilenstein'&&i.status!=='erledigt').length;
   const ms=S.items.filter(i=>i.kind==='meilenstein'&&i.status!=='erledigt'&&i.due>=t).sort(byDue)[0];
   return `${loadWarn?`<div class="warnbox">${esc(loadWarn)}</div>`:''}${S.sample?'<p class="hint" style="margin-top:0">Mit Beispieldaten gefüllt – löschen über das Zahnrad oben rechts.</p>':''}
   <div class="stat"><div><b>${openIt}</b><span>offene Aufgaben</span></div><div><b>${due.length}</b><span>fällig in 7 Tagen</span></div><div class="${blk.length?'b':''}"><b>${blk.length}</b><span>blockiert</span></div><div><b>${openFb}</b><span>offene Punkte</span></div></div>
@@ -334,8 +334,10 @@ function vWsDetail(w){
   ${w.info?`<p class="note">${esc(w.info)}</p>`:''}
   <h2>Termine &amp; Notizen<span class="sp"></span><button class="btn pri" data-a="mt-new">+ Termin</button></h2>
   ${list(ms.map(m=>`<li class="row"><button class="tx" data-a="mt-edit" data-id="${esc(m.id)}"><b>${fmt(m.date)}${m.time?' · '+esc(m.time)+' Uhr':''}${m.date>=today()?' <span class="tag ms">geplant</span>':''}</b>${m.ort?`<span class="meta">Ort: ${esc(m.ort)}</span>`:''}<span class="note">${esc(m.notes||'– noch keine Notizen –')}</span></button></li>`),'Noch keine Termine dokumentiert.')}
-  <h2>Aufgaben &amp; Meilensteine<span class="sp"></span><button class="btn pri" data-a="it-new">+ Eintrag</button></h2>
-  ${list(its.map(i=>itemRow(i,false)),'Keine Einträge.')}
+  <h2>Aufgaben<span class="sp"></span><button class="btn pri" data-a="it-new" data-id="aufgabe">+ Aufgabe</button></h2>
+  ${list(its.filter(i=>i.kind!=='meilenstein').map(i=>itemRow(i,false)),'Keine Aufgaben.')}
+  <h2>Meilensteine<span class="sp"></span><button class="btn pri" data-a="it-new" data-id="meilenstein">+ Meilenstein</button></h2>
+  ${list(its.filter(i=>i.kind==='meilenstein').map(i=>itemRow(i,false)),'Keine Meilensteine.')}
   <h2>Ideen<span class="sp"></span><button class="btn pri" data-a="id-new">+ Idee</button></h2>
   ${list(ids.map(x=>`<li class="row ${x.done?'done':''}"><button class="ck" data-a="id-tog" data-id="${esc(x.id)}" aria-label="Umgesetzt umschalten">${x.done?CHECK:''}</button><button class="tx" data-a="id-edit" data-id="${esc(x.id)}"><b>${esc(x.text)}</b><span class="meta">${fmt(x.date)}</span></button></li>`),'Noch keine Ideen.')}`;
 }
@@ -344,30 +346,31 @@ function wsSelect(id,cur){return `<select class="chip" id="${id}" aria-label="Wo
 
 function vItems(){
   const u=S.ui;
-  let its=S.items.filter(i=>u.itSt==='alle'||(u.itSt==='offen'?i.status!=='erledigt':i.status===u.itSt));
+  const all=S.items.filter(i=>i.kind!=='meilenstein');
+  let its=all.filter(i=>u.itSt==='alle'||(u.itSt==='offen'?i.status!=='erledigt':i.status===u.itSt));
   if(u.itWs)its=its.filter(i=>i.wsId===u.itWs);
   its.sort(byDue);
   const lbl={offen:'Offen',blockiert:'Blockiert',erledigt:'Erledigt',alle:'Alle'};
-  return `<h2>Aufgaben &amp; Meilensteine<span class="sp"></span><button class="btn pri" data-a="it-new">+ Eintrag</button></h2>
-  <div class="chips">${Object.keys(lbl).map(s=>`<button class="chip ${u.itSt===s?'on':''}" data-a="f-itst" data-id="${s}">${lbl[s]}${s==='blockiert'?' ('+S.items.filter(i=>i.status==='blockiert').length+')':''}</button>`).join('')}
+  return `<h2>Aufgaben<span class="sp"></span><button class="btn pri" data-a="it-new" data-id="aufgabe">+ Aufgabe</button></h2>
+  <div class="chips">${Object.keys(lbl).map(s=>`<button class="chip ${u.itSt===s?'on':''}" data-a="f-itst" data-id="${s}">${lbl[s]}${s==='blockiert'?' ('+all.filter(i=>i.status==='blockiert').length+')':''}</button>`).join('')}
   ${wsSelect('itws',u.itWs)}</div>
-  ${list(its.map(i=>itemRow(i,true)),'Keine passenden Einträge.')}`;
+  ${list(its.map(i=>itemRow(i,true)),'Keine passenden Aufgaben.')}`;
 }
 
 function vStones(){
   const t=today();
-  let ms=S.items.filter(i=>i.kind==='meilenstein'||i.stepstone);
+  let ms=S.items.filter(i=>i.kind==='meilenstein');
   if(S.ui.ssOnly)ms=ms.filter(i=>i.stepstone);
   ms.sort(byDue);
   const li=ms.map(i=>{const w=ws(i.wsId),past=i.due&&i.due<t;
     const also=(i.also||[]).map(ws).filter(Boolean);
     return `<li class="${past?'past':''}"><div class="d">${i.due?parse(i.due).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'}):'offen'}<small>${i.due?(dayDiff(i.due)>=0?'in '+dayDiff(i.due)+' T.':'vor '+(-dayDiff(i.due))+' T.'):'ohne Datum'}</small></div>
     <span class="m" style="background:${col(w&&w.color)}"></span>
-    <div class="${i.status==='erledigt'?'done':''}"><button class="tx" data-a="it-edit" data-id="${esc(i.id)}" style="padding-top:0"><b>${esc(i.title)}</b><span class="meta">${i.stepstone?'<span class="tag ss">Stepstone</span>':''}${w?esc(w.name):''} · ${esc(i.status)}${also.length?'<br>betrifft auch: '+also.map(x=>dot(x)+esc(x.name)).join(', '):''}</span>${memo(i)}</button></div></li>`});
-  return `<h2>Meilensteine &amp; Stepstones</h2>
-  <p class="hint" style="margin-top:0">Stepstones sind übergreifende Meilensteine – im Eintrag markieren und betroffene Workshops wählen.</p>
-  <div class="chips"><button class="chip ${!S.ui.ssOnly?'on':''}" data-a="f-ss" data-id="0">Alle Meilensteine</button><button class="chip ${S.ui.ssOnly?'on':''}" data-a="f-ss" data-id="1">Nur Stepstones</button></div>
-  ${li.length?`<ul class="tl">${li.join('')}</ul>`:'<p class="empty">Noch keine Meilensteine. Lege einen Eintrag vom Typ „Meilenstein“ an.</p>'}`;
+    <div class="${i.status==='erledigt'?'done':''}"><button class="tx" data-a="it-edit" data-id="${esc(i.id)}" style="padding-top:0"><b>${esc(i.title)}</b><span class="meta">${i.stepstone?'<span class="tag ss">übergreifend</span>':''}${w?esc(w.name):''} · ${esc(i.status)}${also.length?'<br>betrifft auch: '+also.map(x=>dot(x)+esc(x.name)).join(', '):''}</span>${memo(i)}</button></div></li>`});
+  return `<h2>Meilensteine<span class="sp"></span><button class="btn pri" data-a="it-new" data-id="meilenstein">+ Meilenstein</button></h2>
+  <p class="hint" style="margin-top:0">Übergreifende Meilensteine betreffen mehrere Workshops – im Meilenstein markieren und die betroffenen Workshops wählen.</p>
+  <div class="chips"><button class="chip ${!S.ui.ssOnly?'on':''}" data-a="f-ss" data-id="0">Alle Meilensteine</button><button class="chip ${S.ui.ssOnly?'on':''}" data-a="f-ss" data-id="1">Nur übergreifende</button></div>
+  ${li.length?`<ul class="tl">${li.join('')}</ul>`:'<p class="empty">Noch keine Meilensteine angelegt.</p>'}`;
 }
 
 function vPunkte(){
@@ -421,7 +424,7 @@ function histHtml(id){const h=histOf(id);if(!h.length)return '';
 function openForm(title,fields,val,onSave,onDel,extra){
   const h=fields.map(f=>{const v=val[f.k]??'',id='f_'+f.k,wh=f.when?` data-when="${f.when[0]}:${f.when[1]}"`:'';
     if(f.t==='check')return `<label class="f cb"${wh}><input type="checkbox" id="${id}" ${v?'checked':''}><span>${f.l}</span></label>`;
-    if(f.t==='multi')return `<fieldset class="f" style="border:0;padding:0"><span>${f.l}</span>${f.o.length?f.o.map(([ov,ol])=>`<label class="cb"><input type="checkbox" name="${id}" value="${esc(ov)}" ${(v||[]).includes(ov)?'checked':''}>${esc(ol)}</label>`).join(''):'<span class="meta">Keine weiteren Workshops.</span>'}</fieldset>`;
+    if(f.t==='multi')return `<fieldset class="f" style="border:0;padding:0"${wh}><span>${f.l}</span>${f.o.length?f.o.map(([ov,ol])=>`<label class="cb"><input type="checkbox" name="${id}" value="${esc(ov)}" ${(v||[]).includes(ov)?'checked':''}>${esc(ol)}</label>`).join(''):'<span class="meta">Keine weiteren Workshops.</span>'}</fieldset>`;
     let inp;
     if(f.t==='select')inp=`<select id="${id}">${f.o.map(([ov,ol])=>`<option value="${esc(ov)}" ${ov===v?'selected':''}>${esc(ol)}</option>`).join('')}</select>`;
     else if(f.t==='textarea')inp=`<textarea id="${id}" ${f.ph?`placeholder="${esc(f.ph)}"`:''}>${esc(v)}</textarea>`;
@@ -460,8 +463,8 @@ const WSF=[{k:'name',l:'Name',req:1},{k:'color',l:'Farbe',t:'select',o:COLORS},{
   {k:'start',l:'Erster Termin (Startdatum)',t:'date'},{k:'time',l:'Uhrzeit',t:'time'},{k:'ort',l:'Standard-Ort (Raum, Gebäude oder Teams/Online)'},{k:'info',l:'Beschreibung / Teilnehmer',t:'textarea'}];
 function itFields(wsId){return [{k:'title',l:'Titel',req:1},{k:'wsId',l:'Workshop',t:'select',o:wsOpts()},
   {k:'kind',l:'Typ',t:'select',o:[['aufgabe','Aufgabe'],['meilenstein','Meilenstein']]},{k:'status',l:'Status',t:'select',o:STATUS.map(s=>[s,s])},GRUND,
-  {k:'owner',l:'Verantwortlich'},{k:'due',l:'Fällig am',t:'date'},{k:'stepstone',l:'Übergreifender Stepstone',t:'check'},
-  {k:'also',l:'Betrifft auch',t:'multi',o:wsOpts().filter(([id])=>id!==wsId)},{k:'note',l:'Notiz',t:'textarea'}]}
+  {k:'owner',l:'Verantwortlich'},{k:'due',l:'Fällig am',t:'date'},{k:'stepstone',l:'Übergreifend (betrifft mehrere Workshops)',t:'check',when:['kind','meilenstein']},
+  {k:'also',l:'Betrifft auch',t:'multi',when:['kind','meilenstein'],o:wsOpts().filter(([id])=>id!==wsId)},{k:'note',l:'Notiz',t:'textarea'}]}
 const FBF=[{k:'text',l:'Beschreibung',t:'textarea'},{k:'type',l:'Art',t:'select',o:FBT.map(t=>[t,t])},
   {k:'status',l:'Status',t:'select',o:STATUS.map(s=>[s,s])},GRUND,
   {k:'prio',l:'Priorität',t:'select',o:[['hoch','hoch'],['mittel','mittel'],['niedrig','niedrig']]},{k:'area',l:'Bereich (z. B. Start, Aufgaben)'}];
@@ -480,10 +483,10 @@ const A={
   'mt-new':()=>{const w=ws(curWs)||{};openForm('Neuer Termin',MTF,{date:nextDates(w,1)[0]||today(),time:w.time||'',ort:w.ort||''},v=>{S.meetings.push({id:uid(),wsId:curWs,...v})})},
   'mt-edit':id=>{const m=S.meetings.find(x=>x.id===id);if(!m)return;openForm('Termin '+fmt(m.date)+(ws(m.wsId)?' · '+ws(m.wsId).name:''),MTF,m,
     v=>{Object.assign(m,v)},()=>{S.meetings=S.meetings.filter(x=>x.id!==id)})},
-  'it-new':()=>{if(needWs())return;const w=curWs&&S.ui.tab==='workshops'?curWs:(S.ui.itWs||S.workshops[0].id);
-    openForm('Neuer Eintrag',itFields(w),{wsId:w,kind:'aufgabe',status:'offen',also:[]},v=>{const o={id:uid()};v.also=(v.also||[]).filter(a=>a!==v.wsId);
+  'it-new':k=>{if(needWs())return;k=k==='meilenstein'?'meilenstein':'aufgabe';const w=curWs&&S.ui.tab==='workshops'?curWs:(S.ui.itWs||S.workshops[0].id);
+    openForm(k==='meilenstein'?'Neuer Meilenstein':'Neue Aufgabe',itFields(w),{wsId:w,kind:k,status:'offen',also:[]},v=>{const o={id:uid()};if(v.kind!=='meilenstein'){v.stepstone=false;v.also=[]}v.also=(v.also||[]).filter(a=>a!==v.wsId);
       const r=saveEnt('item',o,v,true);if(r)return r;S.items.push(o)})},
-  'it-edit':id=>{const i=S.items.find(x=>x.id===id);if(!i)return;openForm('Eintrag bearbeiten',itFields(i.wsId),i,v=>{v.also=(v.also||[]).filter(a=>a!==v.wsId);return saveEnt('item',i,v,false)},
+  'it-edit':id=>{const i=S.items.find(x=>x.id===id);if(!i)return;openForm(i.kind==='meilenstein'?'Meilenstein bearbeiten':'Aufgabe bearbeiten',itFields(i.wsId),i,v=>{if(v.kind!=='meilenstein'){v.stepstone=false;v.also=[]}v.also=(v.also||[]).filter(a=>a!==v.wsId);return saveEnt('item',i,v,false)},
     ()=>{logEv('item',i,'gelöscht','');S.items=S.items.filter(x=>x.id!==id)},histHtml(id))},
   'it-tog':id=>{const i=S.items.find(x=>x.id===id);applyStatus('item',i,i.status==='erledigt'?'offen':'erledigt');save();render()},
   'id-new':()=>openForm('Neue Idee',[{k:'text',l:'Idee',t:'textarea'}],{},v=>{if(v.text)S.ideas.push({id:uid(),wsId:curWs,text:v.text,done:false,date:today()})}),
