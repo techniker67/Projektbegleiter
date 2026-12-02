@@ -145,7 +145,7 @@ window.addEventListener('error',function(e){var m=document.getElementById('main'
    Programm und Daten sind getrennt. Die Daten liegen IMMER unter demselben Schlüssel (KEY).
    Ein Update ändert nur dieses Programm. Beim Start wird der Datenstand nur ERGÄNZT (migrate),
    nie gelöscht. Vor jeder Umstellung (Schema-Wechsel) und einmal täglich wird eine Sicherung angelegt. */
-const KEY='s4begleiter.v1',SCHEMA=2,APPVER='1.4';
+const KEY='s4begleiter.v1',SCHEMA=2,APPVER='1.5';
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const parse=s=>{const [y,m,d]=String(s).slice(0,10).split('-').map(Number);return new Date(y,m-1,d)};
@@ -503,19 +503,36 @@ const A={
 };
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const fn=A[el.dataset.a];if(fn){e.preventDefault();fn(el.dataset.id)}});
 
+/* ===== Verschlüsselte Sicherung: PBKDF2-SHA256 (310 000 Runden) → AES-256-GCM ===== */
+const b64=u=>{const a=new Uint8Array(u);let s='';for(let i=0;i<a.length;i+=0x8000)s+=String.fromCharCode.apply(null,a.subarray(i,i+0x8000));return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function deriveKey(pw,salt,iter){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function encryptTxt(txt,pw){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),iter=310000;
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},await deriveKey(pw,salt,iter),new TextEncoder().encode(txt));
+  return JSON.stringify({format:'s4begleiter-enc',v:1,app:'SAP S/4HANA - Projektbegleiter',created:nowTs(),kdf:'PBKDF2-SHA256',iter,cipher:'AES-256-GCM',salt:b64(salt),iv:b64(iv),data:b64(ct)})}
+async function decryptTxt(o,pw){const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(o.iv)},await deriveKey(pw,unb64(o.salt),o.iter||310000),unb64(o.data));return new TextDecoder().decode(pt)}
+
 function openSettings(){
   const json=JSON.stringify(S,null,1);
   const bks=backups();
   sheet.innerHTML=`<h3>Daten &amp; Sicherung</h3>
   <p class="hint" style="margin-top:0">App-Version ${APPVER} · Datenstand Schema ${S.schema} · ${S.items.length} Einträge, ${S.feedback.length} offene Punkte, ${S.log.length} Rückblick-Ereignisse.</p>
   <p class="hint"><b>Updates:</b> Ein Update tauscht nur das Programm. Deine Daten liegen getrennt im Speicher und werden beim Start nur ergänzt, nie gelöscht. Vor jeder Datenumstellung und einmal täglich legt die App automatisch eine Sicherung an. Zusätzlich gilt: Alles liegt nur lokal in diesem Browser – vor größeren Updates exportieren.</p>
-  <div class="acts"><button class="btn pri" id="sdl">Als Datei sichern</button><button class="btn" id="scp">JSON kopieren</button></div>
+  <h4>Sicherung als Datei (AES-256 verschlüsselt)</h4>
+  <label class="f"><span>Passwort für die Sicherung (mind. 8 Zeichen)</span><input type="password" id="spw" autocomplete="new-password"></label>
+  <label class="f"><span>Passwort wiederholen</span><input type="password" id="spw2" autocomplete="new-password"></label>
+  <p class="hint" style="margin-top:0">Ohne das Passwort lässt sich die Sicherung nicht mehr öffnen – auch nicht von mir. Gut aufbewahren.</p>
+  <div class="acts"><button class="btn pri" id="sdl">Verschlüsselt sichern</button><button class="btn" id="scp">JSON kopieren (unverschlüsselt)</button></div>
   <h4>Automatische Sicherungen</h4>
   ${bks.length?bks.map(k=>`<div class="bk"><span>${esc(k.slice(KEY.length+1))}</span><button class="btn" data-bk="${esc(k)}">Wiederherstellen</button></div>`).join(''):'<p class="hint">Noch keine – die erste entsteht beim nächsten Start.</p>'}
-  <h4>Import</h4>
-  <label class="f"><span>Aus Datei</span><input type="file" id="sfile" accept=".json,application/json"></label>
-  <label class="f"><span>…oder JSON einfügen</span><textarea id="sjs" placeholder="Gesicherten JSON-Text hier einfügen"></textarea></label>
+  <h4>Sicherung laden (auch auf einem anderen Gerät)</h4>
+  <label class="f"><span>Aus Datei</span><input type="file" id="sfile" accept=".json,application/json,text/plain"></label>
+  <div id="sdec" style="display:none"><label class="f"><span>Passwort der Sicherung</span><input type="password" id="sdpw" autocomplete="current-password"></label>
+  <div class="acts"><button class="btn pri" id="sdgo">Entschlüsseln &amp; übernehmen</button></div></div>
+  <label class="f"><span>…oder JSON einfügen</span><textarea id="sjs" placeholder="Gesicherten Text hier einfügen"></textarea></label>
   <div class="acts"><button class="btn" id="simp">Import übernehmen</button></div>
+  <p class="hint">Achtung: Laden ersetzt den Datenstand dieses Geräts (der bisherige Stand wird vorher automatisch gesichert). Es wird nichts zusammengeführt.</p>
   <h4>Zurücksetzen</h4>
   <div class="acts"><button class="btn warn" id="sclr">Alle Daten löschen</button><span class="sp"></span><button class="btn" id="scl">Schließen</button></div>
   <p class="err" id="smsg"></p>`;
@@ -523,12 +540,22 @@ function openSettings(){
   const msg=t=>document.getElementById('smsg').textContent=t;
   const safety=()=>lsSet(`${KEY}.vor-import.${nowTs().replace(/[ :]/g,'-')}`,JSON.stringify(S));
   document.getElementById('scl').onclick=close;
-  document.getElementById('sdl').onclick=async()=>{const fn=`s4hana-projektbegleiter-${today()}.json`;try{const file=new File([json],fn,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:fn});msg('Gesichert.');return}}catch(e){if(e&&e.name==='AbortError')return}try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));
-    a.download=`s4hana-projektbegleiter-${today()}.json`;document.body.append(a);a.click();a.remove();msg('Falls keine Datei erscheint: „JSON kopieren“ nutzen.')}catch(e){msg('Download hier nicht möglich – bitte „JSON kopieren“ nutzen.')}};
-  document.getElementById('scp').onclick=async()=>{try{await navigator.clipboard.writeText(json);msg('In die Zwischenablage kopiert – z. B. in Notizen oder Dateien sichern.')}
+  const saveFile=async(txt,fn)=>{try{const file=new File([txt],fn,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:fn});msg('Gesichert: '+fn);return}}catch(e){if(e&&e.name==='AbortError')return}
+    try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=fn;document.body.append(a);a.click();a.remove();msg('Datei erstellt: '+fn)}catch(e){msg('Datei-Export hier nicht möglich.')}};
+  document.getElementById('sdl').onclick=async e=>{const pw=document.getElementById('spw').value,pw2=document.getElementById('spw2').value;
+    if(pw.length<8)return msg('Bitte ein Passwort mit mindestens 8 Zeichen eingeben.');if(pw!==pw2)return msg('Die Passwörter stimmen nicht überein.');
+    if(!(window.crypto&&crypto.subtle))return msg('Verschlüsselung ist hier nicht verfügbar (nur über https).');
+    e.target.disabled=true;msg('Verschlüssele …');try{const enc=await encryptTxt(json,pw);await saveFile(enc,`s4hana-projektbegleiter-${today()}-verschluesselt.json`)}catch(err){msg('Verschlüsselung fehlgeschlagen.')}e.target.disabled=false};
+  document.getElementById('scp').onclick=async()=>{try{await navigator.clipboard.writeText(json);msg('Unverschlüsselt in die Zwischenablage kopiert.')}
     catch(e){const ta=document.getElementById('sjs');ta.value=json;ta.select();msg('Kopieren blockiert – Text steht im Feld „JSON einfügen“, bitte manuell kopieren.')}};
-  const imp=txt=>{try{const d=JSON.parse(txt);if(!d||!Array.isArray(d.workshops))throw 0;safety();snap();
-    S=migrate(d);S.ui.tab='start';curWs=null;save();close();render();toast('Übernommen – vorheriger Stand gesichert',true)}catch(e){msg('Ungültige Datei bzw. ungültiger Text.')}};
+  const apply=d=>{if(!d||!Array.isArray(d.workshops))return msg('Ungültige Datei bzw. ungültiger Text.');safety();snap();
+    S=migrate(d);S.ui.tab='start';curWs=null;save();close();render();toast('Übernommen – vorheriger Stand gesichert',true)};
+  let pending=null;
+  const imp=txt=>{let d;try{d=JSON.parse(txt)}catch(e){return msg('Ungültige Datei bzw. ungültiger Text.')}
+    if(d&&d.format==='s4begleiter-enc'){pending=d;document.getElementById('sdec').style.display='';document.getElementById('sdpw').focus();return msg('Verschlüsselte Sicherung vom '+(d.created||'?')+' – bitte Passwort eingeben.')}
+    apply(d)};
+  document.getElementById('sdgo').onclick=async e=>{if(!pending)return;e.target.disabled=true;msg('Entschlüssele …');
+    try{const t=await decryptTxt(pending,document.getElementById('sdpw').value);apply(JSON.parse(t))}catch(err){msg('Passwort falsch oder Datei beschädigt.')}e.target.disabled=false};
   sheet.querySelectorAll('[data-bk]').forEach(b=>{let armed=false;b.onclick=()=>{if(!armed){armed=true;b.textContent='Sicher?';return}
     let r=null;try{r=localStorage.getItem(b.dataset.bk)}catch(e){}if(r)imp(r);else msg('Sicherung nicht lesbar.')}});
   document.getElementById('sfile').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(imp)};
