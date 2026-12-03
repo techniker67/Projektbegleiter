@@ -75,9 +75,9 @@ ul.list{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-r
 .quick input{flex:1 1 220px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);font-size:16px}
 .quick select{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 8px;font-size:16px}
 .tl{list-style:none;margin:0;padding:0}
-.tl li{display:grid;grid-template-columns:86px 18px minmax(0,1fr);gap:10px;padding-bottom:18px;position:relative}
-.tl li::before{content:"";position:absolute;left:94px;top:16px;bottom:-2px;width:2px;background:var(--line)}
-.tl li:last-child::before{display:none}
+.tl>li{display:grid;grid-template-columns:86px 18px minmax(0,1fr);gap:10px;padding-bottom:18px;position:relative}
+.tl>li::before{content:"";position:absolute;left:94px;top:16px;bottom:-2px;width:2px;background:var(--line)}
+.tl>li:last-child::before{display:none}
 .tl .d{text-align:right;font-weight:700;font-size:20px;line-height:1.1;white-space:nowrap}
 .tl .d small{display:block;font-size:13px;font-weight:400;color:var(--mut)}
 .tl .m{width:18px;height:18px;border-radius:50%;margin-top:3px;border:3px solid var(--bg);box-shadow:0 0 0 2px var(--line);position:relative;z-index:1}
@@ -134,6 +134,9 @@ nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px
 .alarm ul.list{border-color:transparent}
 .pulse{width:12px;height:12px;border-radius:50%;background:var(--late);display:inline-block;flex:none}
 .row.lt .tx b{color:var(--late)}
+.nl{display:block;margin-top:8px;padding:8px 12px;border-radius:10px;background:var(--soft);font-size:14px}
+.nl .nlh{display:block;font-weight:700;font-size:13px;color:var(--late);margin-bottom:2px}
+.nl ul{margin:0;padding-left:18px}.nl li{margin:2px 0}
 .odb{display:inline-block;background:var(--late);color:#fff;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:700;margin-right:6px;white-space:nowrap}
 .tdb{display:inline-block;background:#f08a24;color:#fff;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:700;margin-right:6px;white-space:nowrap}
 .wi{display:inline-block;vertical-align:-3px;margin-right:6px;color:var(--late)}
@@ -166,7 +169,7 @@ window.addEventListener('error',function(e){var m=document.getElementById('main'
    Programm und Daten sind getrennt. Die Daten liegen IMMER unter demselben Schlüssel (KEY).
    Ein Update ändert nur dieses Programm. Beim Start wird der Datenstand nur ERGÄNZT (migrate),
    nie gelöscht. Vor jeder Umstellung (Schema-Wechsel) und einmal täglich wird eine Sicherung angelegt. */
-const KEY='s4begleiter.v1',SCHEMA=3,APPVER='2.0';
+const KEY='s4begleiter.v1',SCHEMA=3,APPVER='2.1';
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const parse=s=>{const [y,m,d]=String(s).slice(0,10).split('-').map(Number);return new Date(y,m-1,d)};
@@ -316,7 +319,7 @@ function itemRow(i,showWs){
   if(i.due)meta.push(`<span class="${late?'late':''}">${late?'war fällig ':''}${fmt(i.due)}</span>`);
   if(i.status==='in Arbeit')meta.push('in Arbeit');
   return `<li class="row ${dn?'done':''} ${i.status==='blockiert'?'isblk':''} ${late?'lt':''}"><button class="ck" data-a="it-tog" data-id="${esc(i.id)}" aria-label="Erledigt umschalten">${dn?CHECK:''}</button>
-  <button class="tx" data-a="it-edit" data-id="${esc(i.id)}"><b>${late?WARN:''}${esc(i.title)}</b><span class="meta">${late?`<span class="odb">${od} ${od===1?'Tag':'Tage'} überfällig</span>`:''}${tod?'<span class="tdb">heute fällig</span>':''}${i.kind==='meilenstein'?'<span class="tag ms">Meilenstein</span>':''}${i.stepstone?'<span class="tag ss">übergreifend</span>':''}${meta.join(' · ')}</span>${memo(i)}</button></li>`;
+  <button class="tx" data-a="it-edit" data-id="${esc(i.id)}"><b>${esc(i.title)}</b><span class="meta">${late?`<span class="odb">${od} ${od===1?'Tag':'Tage'} überfällig</span>`:''}${tod?'<span class="tdb">heute fällig</span>':''}${i.kind==='meilenstein'?'<span class="tag ms">Meilenstein</span>':''}${i.stepstone?'<span class="tag ss">übergreifend</span>':''}${meta.join(' · ')}</span>${memo(i)}</button></li>`;
 }
 function fbRow(f){
   const dn=f.status==='erledigt';
@@ -336,7 +339,7 @@ function vStart(){
   return `${loadWarn?`<div class="warnbox">${esc(loadWarn)}</div>`:''}${S.sample?'<p class="hint" style="margin-top:0">Mit Beispieldaten gefüllt – löschen über das Zahnrad oben rechts.</p>':''}
   <div class="stat"><div class="${over.length?'od':''}"><b>${over.length}</b><span>überfällig</span></div><div><b>${openIt}</b><span>offene Aufgaben</span></div><div><b>${due.length}</b><span>fällig in 7 Tagen</span></div><div class="${blk.length?'b':''}"><b>${blk.length}</b><span>blockiert</span></div><div><b>${openFb}</b><span>offene Punkte</span></div></div>
   ${ms?`<p class="hint">Nächster Meilenstein: <b>${esc(ms.title)}</b> · ${fmt(ms.due)} (in ${dayDiff(ms.due)} Tagen)</p>`:''}
-  ${over.length?`<section class="alarm" aria-label="Überfällig"><h2><span class="pulse"></span>${WARN.replace('width="18" height="18"','width="24" height="24"')}Überfällig – ${over.length} ${over.length===1?'Eintrag braucht':'Einträge brauchen'} Aufmerksamkeit</h2>${list(over.map(i=>itemRow(i,true)),'')}</section>`:''}
+  ${over.length?`<section class="alarm" aria-label="Überfällig"><h2><span class="pulse"></span>Überfällig – ${over.length} ${over.length===1?'Eintrag braucht':'Einträge brauchen'} Aufmerksamkeit</h2>${list(over.map(i=>itemRow(i,true)),'')}</section>`:''}
   ${blk.length?`<h2>Blockiert</h2>${list(blk.map(i=>itemRow(i,true)),'')}`:''}
   <h2>Nächste Termine</h2>
   ${list(up.slice(0,8).map(u=>`<li class="row"><button class="tx" data-a="${u.mId?'mt-edit':'ws-open'}" data-id="${esc(u.mId||u.w.id)}"><b>${dot(u.w)}${esc(u.w.name)}</b><span class="meta">${u.d===t?'<b>heute</b> · ':''}${fmt(u.d)}${u.time?' · '+esc(u.time)+' Uhr':''}${u.ort?' · '+esc(u.ort):''}${u.mId?'':' · aus Rhythmus'}</span></button></li>`),'Keine Termine. Lege im Workshop einen Termin an oder trage Rhythmus und Startdatum ein.')}
@@ -404,6 +407,11 @@ function vItems(){
   ${list(its.map(i=>itemRow(i,true)),'Keine passenden Aufgaben.')}`;
 }
 
+function noteList(i){
+  const parts=String(i.note||'').split(/\n|;|•|\s+\/\s*|\s*\/\s+/).map(x=>x.trim()).filter(Boolean);
+  if(!parts.length)return '';
+  return `<span class="nl">${i.stepstone?'<span class="nlh">Übergreifend:</span>':''}<ul>${parts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></span>`;
+}
 function vStones(){
   const t=today();
   let ms=pI().filter(i=>i.kind==='meilenstein');
@@ -413,7 +421,7 @@ function vStones(){
     const also=(i.also||[]).map(ws).filter(Boolean);
     return `<li class="${past?'past':''}"><div class="d">${i.due?parse(i.due).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'}):'offen'}<small>${i.due?(dayDiff(i.due)>=0?'in '+dayDiff(i.due)+' T.':'vor '+(-dayDiff(i.due))+' T.'):'ohne Datum'}</small></div>
     <span class="m" style="background:${col(w&&w.color)}"></span>
-    <div class="${i.status==='erledigt'?'done':''}"><button class="tx" data-a="it-edit" data-id="${esc(i.id)}" style="padding-top:0"><b>${esc(i.title)}</b><span class="meta">${i.stepstone?'<span class="tag ss">übergreifend</span>':''}${w?esc(w.name):''} · ${esc(i.status)}${also.length?'<br>betrifft auch: '+also.map(x=>dot(x)+esc(x.name)).join(', '):''}</span>${memo(i)}</button></div></li>`});
+    <div class="${i.status==='erledigt'?'done':''}"><button class="tx" data-a="it-edit" data-id="${esc(i.id)}" style="padding-top:0"><b>${esc(i.title)}</b><span class="meta">${i.stepstone?'<span class="tag ss">übergreifend</span>':''}${w?esc(w.name):''} · ${esc(i.status)}${also.length?'<br>betrifft auch: '+also.map(x=>dot(x)+esc(x.name)).join(', '):''}</span>${noteList(i)}${memo(i)}</button></div></li>`});
   return `<h2>Meilensteine<span class="sp"></span><button class="btn pri" data-a="it-new" data-id="meilenstein">+ Meilenstein</button></h2>
   <p class="hint" style="margin-top:0">Übergreifende Meilensteine betreffen mehrere Workshops – im Meilenstein markieren und die betroffenen Workshops wählen.</p>
   <div class="chips"><button class="chip ${!S.ui.ssOnly?'on':''}" data-a="f-ss" data-id="0">Alle Meilensteine</button><button class="chip ${S.ui.ssOnly?'on':''}" data-a="f-ss" data-id="1">Nur übergreifende</button></div>
@@ -512,7 +520,7 @@ const WSF=[{k:'name',l:'Name',req:1},{k:'color',l:'Farbe',t:'select',o:COLORS},{
 function itFields(wsId){return [{k:'title',l:'Titel',req:1},{k:'wsId',l:'Workshop',t:'select',o:wsOpts()},
   {k:'kind',l:'Typ',t:'select',o:[['aufgabe','Aufgabe'],['meilenstein','Meilenstein']]},{k:'status',l:'Status',t:'select',o:STATUS.map(s=>[s,s])},GRUND,
   {k:'owner',l:'Verantwortlich'},{k:'due',l:'Fällig am',t:'date'},{k:'stepstone',l:'Übergreifend (betrifft mehrere Workshops)',t:'check',when:['kind','meilenstein']},
-  {k:'also',l:'Betrifft auch',t:'multi',when:['kind','meilenstein'],o:wsOpts().filter(([id])=>id!==wsId)},{k:'note',l:'Notiz',t:'textarea'}]}
+  {k:'also',l:'Betrifft auch',t:'multi',when:['kind','meilenstein'],o:wsOpts().filter(([id])=>id!==wsId)},{k:'note',l:'Notiz',t:'textarea',ph:'Ein Punkt pro Zeile – bei Meilensteinen erscheint jede Zeile als Listenpunkt in der Übersicht'}]}
 const FBF=[{k:'text',l:'Beschreibung',t:'textarea'},{k:'type',l:'Art',t:'select',o:FBT.map(t=>[t,t])},
   {k:'status',l:'Status',t:'select',o:STATUS.map(s=>[s,s])},GRUND,
   {k:'prio',l:'Priorität',t:'select',o:[['hoch','hoch'],['mittel','mittel'],['niedrig','niedrig']]},{k:'area',l:'Bereich (z. B. Start, Aufgaben)'}];
