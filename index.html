@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="SAP S/4HANA - Projektbegleiter">
+<meta name="apple-mobile-web-app-title" content="Projektbegleiter">
 <meta name="theme-color" content="#0a2540">
-<title>SAP S/4HANA - Projektbegleiter</title>
+<title>Projektbegleiter</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -88,12 +88,12 @@ ul.list{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-r
 .hist li::before{content:"";position:absolute;left:-6px;top:10px;width:10px;height:10px;border-radius:50%;background:var(--mut)}
 .hist li.blockiert::before{background:var(--late)}.hist li.gelöst::before{background:#2f9e5b}.hist li.erledigt::before{background:var(--acc)}
 .hist .ts{color:var(--mut);font-size:13px;white-space:nowrap}
-.stat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:4px}
+.stat{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:4px}
 .stat div{background:var(--soft);border-radius:14px;padding:12px}
 .stat .b{background:var(--blk)}
 .stat b{display:block;font-size:clamp(26px,6vw,38px);font-weight:300;line-height:1}
 .stat span{font-size:13px;color:var(--mut)}
-nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:5}
 .tab{background:none;border:0;padding:8px 1px 6px;min-height:58px;cursor:pointer;color:var(--mut);font-size:12px;line-height:1.15;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
 .tab svg{width:24px;height:24px;flex:none}
 .tab.on{color:var(--acc);font-weight:700}
@@ -118,6 +118,27 @@ nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px
 #toast.open{display:flex}
 #toast button{background:none;border:0;color:var(--sky);font-weight:700;cursor:pointer;min-height:36px}
 .hint{font-size:13px;color:var(--mut);margin:10px 0 0}
+.pchip{display:inline-flex;align-items:center;gap:8px;margin-top:10px;min-height:36px;padding:0 14px;border-radius:99px;border:1px solid #ffffff55;background:#ffffff1a;color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+.pchip i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.pchip::after{content:"⌄";font-size:16px;line-height:1;margin-top:-6px;opacity:.8}
+.pj{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:16px;display:flex;gap:14px;align-items:flex-start}
+.pj.on{border:2px solid var(--acc)}
+.pj .sw{width:14px;height:14px;border-radius:50%;margin-top:7px;flex:none}
+.pj h3{margin:0;font-size:20px;font-weight:600}
+.pj p{margin:2px 0 0;font-size:14px;color:var(--mut)}
+.pj .go{flex:1;text-align:left;background:none;border:0;padding:0;cursor:pointer;min-height:44px}
+.pjl{display:grid;gap:12px}
+.alarm{margin-top:24px;border:2px solid var(--late);border-radius:18px;background:var(--blk);padding:14px 14px 12px}
+.alarm h2{margin:0 0 10px;color:var(--late)}
+.alarm h2 svg{flex:none}
+.alarm ul.list{border-color:transparent}
+.pulse{width:12px;height:12px;border-radius:50%;background:var(--late);display:inline-block;flex:none}
+.row.lt .tx b{color:var(--late)}
+.odb{display:inline-block;background:var(--late);color:#fff;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:700;margin-right:6px;white-space:nowrap}
+.tdb{display:inline-block;background:#f08a24;color:#fff;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:700;margin-right:6px;white-space:nowrap}
+.wi{display:inline-block;vertical-align:-3px;margin-right:6px;color:var(--late)}
+.stat .od{background:var(--late);color:#fff}.stat .od span{color:#ffe4ec}
+@media(prefers-reduced-motion:no-preference){.pulse{animation:pl 1.6s ease-out infinite}@keyframes pl{0%{box-shadow:0 0 0 0 #ff5c8a99}70%{box-shadow:0 0 0 10px #ff5c8a00}100%{box-shadow:0 0 0 0 #ff5c8a00}}}
 .warnbox{background:var(--blk);border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:10px}
 @media(max-width:600px){.stat{grid-template-columns:repeat(2,minmax(0,1fr))}.tab{font-size:11px}}
 @media(min-width:700px){.ov{align-items:center}.sheet{border-radius:18px}}
@@ -129,7 +150,7 @@ window.addEventListener('error',function(e){var m=document.getElementById('main'
 </head>
 <body>
 <header>
-  <h1><b>SAP S/4HANA</b> - Projektbegleiter<span class="sub" id="hsub">Workshops · Aufgaben · Meilensteine</span></h1>
+  <h1><b>Projekt</b>begleiter<span class="sub" id="hsub"></span><button class="pchip" id="hproj" data-a="tab" data-id="projekte" aria-label="Projekt wechseln"></button></h1>
   <button class="ib" data-a="settings" aria-label="Einstellungen und Datensicherung">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
   </button>
@@ -145,7 +166,7 @@ window.addEventListener('error',function(e){var m=document.getElementById('main'
    Programm und Daten sind getrennt. Die Daten liegen IMMER unter demselben Schlüssel (KEY).
    Ein Update ändert nur dieses Programm. Beim Start wird der Datenstand nur ERGÄNZT (migrate),
    nie gelöscht. Vor jeder Umstellung (Schema-Wechsel) und einmal täglich wird eine Sicherung angelegt. */
-const KEY='s4begleiter.v1',SCHEMA=2,APPVER='1.6';
+const KEY='s4begleiter.v1',SCHEMA=3,APPVER='2.0';
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const parse=s=>{const [y,m,d]=String(s).slice(0,10).split('-').map(Number);return new Date(y,m-1,d)};
@@ -164,14 +185,20 @@ const COLORS=[['#2f7fd6','Blau'],['#ff5c8a','Pink'],['#19a7a0','Türkis'],['#f08
 const STATUS=['offen','in Arbeit','blockiert','erledigt'];
 const FBT=['Problem','Verbesserung','Idee'];
 const UI0={tab:'start',itSt:'offen',itWs:'',ssOnly:false,fbT:'',fbDone:false,rbWs:'',rbBlk:false};
-const KIND={aufgabe:'Aufgabe',meilenstein:'Meilenstein',punkt:'Offener Punkt',workshop:'Workshop'};
+const KIND={projekt:'Projekt',aufgabe:'Aufgabe',meilenstein:'Meilenstein',punkt:'Offener Punkt',workshop:'Workshop'};
 
 function migrate(d){ // nur ergänzen – niemals Daten entfernen
-  for(const k of ['workshops','meetings','items','ideas','feedback','log'])if(!Array.isArray(d[k]))d[k]=[];
+  for(const k of ['projects','workshops','meetings','items','ideas','feedback','log'])if(!Array.isArray(d[k]))d[k]=[];
+  if(!d.projects.length)d.projects.push({id:'p'+uid(),name:'Einführung SAP S/4HANA',desc:'',color:'#2f7fd6',start:'',end:'',archived:false});
+  const p0=d.projects[0].id,wsP={},fbP={};
+  for(const w of d.workshops){if(!w.projId)w.projId=p0;wsP[w.id]=w.projId}
+  for(const f of d.feedback){if(!f.projId)f.projId=p0;fbP[f.id]=f.projId}
+  for(const l of d.log)if(!l.projId)l.projId=wsP[l.wsId]||fbP[l.refId]||p0;
   for(const i of d.items){if(!i.status)i.status='offen';if(i.grund==null)i.grund='';if(!Array.isArray(i.also))i.also=[];if(!i.kind)i.kind='aufgabe'}
   for(const f of d.feedback){if(!f.status)f.status=f.done?'erledigt':'offen';if(f.grund==null)f.grund='';if(!f.prio)f.prio='mittel';if(!f.date)f.date=today()}
   d.ui=Object.assign({},UI0,d.ui||{});
   if(d.ui.tab==='test')d.ui.tab='punkte';
+  if(!d.projects.some(x=>x.id===d.ui.proj))d.ui.proj=(d.projects.find(x=>!x.archived)||d.projects[0]).id;
   d.schema=SCHEMA;return d;
 }
 function sample(){
@@ -224,10 +251,15 @@ let curWs=null,undoSnap=null,toastT;
 function save(){if(!storeOk)return;if(!lsSet(KEY,JSON.stringify(S)))toast('Speichern nicht möglich – bitte Daten exportieren')}
 function backups(){const out=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(KEY+'.'))out.push(k)}}catch(e){}return out.sort().reverse()}
 const ws=id=>S.workshops.find(w=>w.id===id);
+const PJ=()=>S.ui.proj, proj=id=>S.projects.find(x=>x.id===id);
+const pW=()=>S.workshops.filter(w=>w.projId===PJ());
+const inP=o=>{const w=ws(o.wsId);return !!w&&w.projId===PJ()};
+const pI=()=>S.items.filter(inP),pM=()=>S.meetings.filter(inP),pF=()=>S.feedback.filter(f=>f.projId===PJ()),pL=()=>S.log.filter(l=>l.projId===PJ());
+const WARN='<svg class="wi" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17.5v.01"/></svg>';
 const dot=w=>`<i class="dot" style="background:${col(w&&w.color)}"></i>`;
 
 /* ===== Verlauf / Archiv ===== */
-function logEv(ref,o,ev,text){S.log.push({id:uid(),ts:nowTs(),ref,kind:ref==='item'?o.kind:ref,refId:o.id,wsId:o.wsId||'',title:o.title||o.text||o.name||'',ev,text:text||''})}
+function logEv(ref,o,ev,text){S.log.push({id:uid(),ts:nowTs(),ref,kind:ref==='item'?o.kind:ref,refId:o.id,wsId:o.wsId||'',projId:o.projId||(ws(o.wsId)||{}).projId||S.ui.proj,title:o.title||o.text||o.name||'',ev,text:text||''})}
 const histOf=id=>S.log.filter(l=>l.refId===id).sort((a,b)=>a.ts.localeCompare(b.ts));
 function applyStatus(ref,o,nw,g){
   const old=o.status||'offen';g=(g||'').trim();nw=nw||old;
@@ -258,8 +290,8 @@ function memo(o){ // aktuelle Blockade + Rückblick auf frühere Blockaden
 }
 
 function upcoming(){const t=today(),map=new Map();
-  for(const w of S.workshops)for(const d of nextDates(w,2))map.set(w.id+d,{w,d,time:w.time,ort:w.ort,mId:null});
-  for(const m of S.meetings){const w=ws(m.wsId);if(w&&m.date>=t)map.set(w.id+m.date,{w,d:m.date,time:m.time||w.time,ort:m.ort||w.ort,mId:m.id})}
+  for(const w of pW())for(const d of nextDates(w,2))map.set(w.id+d,{w,d,time:w.time,ort:w.ort,mId:null});
+  for(const m of pM()){const w=ws(m.wsId);if(w&&m.date>=t)map.set(w.id+m.date,{w,d:m.date,time:m.time||w.time,ort:m.ort||w.ort,mId:m.id})}
   return [...map.values()].sort((a,b)=>(a.d+(a.time||'')).localeCompare(b.d+(b.time||'')))}
 function nextDates(w,n){
   if(!w.start||w.rhythm==='none'||!RHY[w.rhythm])return[];
@@ -269,7 +301,7 @@ function nextDates(w,n){
   return out;
 }
 
-const TABS=[['start','Start','<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'],
+const TABS=[['projekte','Projekte','<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 11h18"/>'],['start','Start','<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'],
  ['workshops','Workshops','<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>'],
  ['aufgaben','Aufgaben','<path d="M9 6h12M9 12h12M9 18h12"/><path d="M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/>'],
  ['stepstones','Meilensteine','<circle cx="5" cy="18" r="2"/><circle cx="12" cy="11" r="2"/><circle cx="19" cy="5" r="2"/><path d="M6.5 16.5l4-4M13.5 9.5l4-3"/>'],
@@ -277,14 +309,14 @@ const TABS=[['start','Start','<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4
  ['rueckblick','Rückblick','<path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>']];
 
 function itemRow(i,showWs){
-  const w=ws(i.wsId),dn=i.status==='erledigt',late=!dn&&i.due&&i.due<today();
+  const w=ws(i.wsId),dn=i.status==='erledigt',late=!dn&&i.due&&i.due<today(),tod=!dn&&i.due===today(),od=late?-dayDiff(i.due):0;
   const meta=[];
   if(showWs&&w)meta.push(dot(w)+esc(w.name));
   if(i.owner)meta.push(esc(i.owner));
-  if(i.due)meta.push(`<span class="${late?'late':''}">${fmt(i.due)}${late?' · überfällig':''}</span>`);
+  if(i.due)meta.push(`<span class="${late?'late':''}">${late?'war fällig ':''}${fmt(i.due)}</span>`);
   if(i.status==='in Arbeit')meta.push('in Arbeit');
-  return `<li class="row ${dn?'done':''} ${i.status==='blockiert'?'isblk':''}"><button class="ck" data-a="it-tog" data-id="${esc(i.id)}" aria-label="Erledigt umschalten">${dn?CHECK:''}</button>
-  <button class="tx" data-a="it-edit" data-id="${esc(i.id)}"><b>${esc(i.title)}</b><span class="meta">${i.kind==='meilenstein'?'<span class="tag ms">Meilenstein</span>':''}${i.stepstone?'<span class="tag ss">übergreifend</span>':''}${meta.join(' · ')}</span>${memo(i)}</button></li>`;
+  return `<li class="row ${dn?'done':''} ${i.status==='blockiert'?'isblk':''} ${late?'lt':''}"><button class="ck" data-a="it-tog" data-id="${esc(i.id)}" aria-label="Erledigt umschalten">${dn?CHECK:''}</button>
+  <button class="tx" data-a="it-edit" data-id="${esc(i.id)}"><b>${late?WARN:''}${esc(i.title)}</b><span class="meta">${late?`<span class="odb">${od} ${od===1?'Tag':'Tage'} überfällig</span>`:''}${tod?'<span class="tdb">heute fällig</span>':''}${i.kind==='meilenstein'?'<span class="tag ms">Meilenstein</span>':''}${i.stepstone?'<span class="tag ss">übergreifend</span>':''}${meta.join(' · ')}</span>${memo(i)}</button></li>`;
 }
 function fbRow(f){
   const dn=f.status==='erledigt';
@@ -295,25 +327,40 @@ const byDue=(a,b)=>(a.due||'9999').localeCompare(b.due||'9999');
 
 function vStart(){
   const t=today(),up=upcoming();
-  const due=S.items.filter(i=>i.status!=='erledigt'&&i.status!=='blockiert'&&i.due&&i.due<=addD(t,7)).sort(byDue);
-  const blk=S.items.filter(i=>i.status==='blockiert');
-  const openFb=S.feedback.filter(f=>f.status!=='erledigt').length;
-  const openIt=S.items.filter(i=>i.kind!=='meilenstein'&&i.status!=='erledigt').length;
-  const ms=S.items.filter(i=>i.kind==='meilenstein'&&i.status!=='erledigt'&&i.due>=t).sort(byDue)[0];
+  const over=pI().filter(i=>i.status!=='erledigt'&&i.due&&i.due<t).sort(byDue);
+  const due=pI().filter(i=>i.status!=='erledigt'&&i.status!=='blockiert'&&i.due&&i.due>=t&&i.due<=addD(t,7)).sort(byDue);
+  const blk=pI().filter(i=>i.status==='blockiert'&&!(i.due&&i.due<t));
+  const openFb=pF().filter(f=>f.status!=='erledigt').length;
+  const openIt=pI().filter(i=>i.kind!=='meilenstein'&&i.status!=='erledigt').length;
+  const ms=pI().filter(i=>i.kind==='meilenstein'&&i.status!=='erledigt'&&i.due>=t).sort(byDue)[0];
   return `${loadWarn?`<div class="warnbox">${esc(loadWarn)}</div>`:''}${S.sample?'<p class="hint" style="margin-top:0">Mit Beispieldaten gefüllt – löschen über das Zahnrad oben rechts.</p>':''}
-  <div class="stat"><div><b>${openIt}</b><span>offene Aufgaben</span></div><div><b>${due.length}</b><span>fällig in 7 Tagen</span></div><div class="${blk.length?'b':''}"><b>${blk.length}</b><span>blockiert</span></div><div><b>${openFb}</b><span>offene Punkte</span></div></div>
+  <div class="stat"><div class="${over.length?'od':''}"><b>${over.length}</b><span>überfällig</span></div><div><b>${openIt}</b><span>offene Aufgaben</span></div><div><b>${due.length}</b><span>fällig in 7 Tagen</span></div><div class="${blk.length?'b':''}"><b>${blk.length}</b><span>blockiert</span></div><div><b>${openFb}</b><span>offene Punkte</span></div></div>
   ${ms?`<p class="hint">Nächster Meilenstein: <b>${esc(ms.title)}</b> · ${fmt(ms.due)} (in ${dayDiff(ms.due)} Tagen)</p>`:''}
+  ${over.length?`<section class="alarm" aria-label="Überfällig"><h2><span class="pulse"></span>${WARN.replace('width="18" height="18"','width="24" height="24"')}Überfällig – ${over.length} ${over.length===1?'Eintrag braucht':'Einträge brauchen'} Aufmerksamkeit</h2>${list(over.map(i=>itemRow(i,true)),'')}</section>`:''}
   ${blk.length?`<h2>Blockiert</h2>${list(blk.map(i=>itemRow(i,true)),'')}`:''}
   <h2>Nächste Termine</h2>
   ${list(up.slice(0,8).map(u=>`<li class="row"><button class="tx" data-a="${u.mId?'mt-edit':'ws-open'}" data-id="${esc(u.mId||u.w.id)}"><b>${dot(u.w)}${esc(u.w.name)}</b><span class="meta">${u.d===t?'<b>heute</b> · ':''}${fmt(u.d)}${u.time?' · '+esc(u.time)+' Uhr':''}${u.ort?' · '+esc(u.ort):''}${u.mId?'':' · aus Rhythmus'}</span></button></li>`),'Keine Termine. Lege im Workshop einen Termin an oder trage Rhythmus und Startdatum ein.')}
-  <h2>Fällig &amp; überfällig</h2>
+  <h2>Fällig in den nächsten 7 Tagen</h2>
   ${list(due.map(i=>itemRow(i,true)),'Nichts fällig in den nächsten 7 Tagen.')}`;
+}
+
+function vProj(){
+  const card=p=>{const wIds=new Set(S.workshops.filter(w=>w.projId===p.id).map(w=>w.id)),its=S.items.filter(i=>wIds.has(i.wsId)&&i.status!=='erledigt');
+    const ov=its.filter(i=>i.due&&i.due<today()).length;
+    return `<div class="pj ${p.id===PJ()?'on':''}"><span class="sw" style="background:${col(p.color)}"></span><button class="go" data-a="pj-sel" data-id="${esc(p.id)}"><h3>${esc(p.name)}${p.id===PJ()?' <span class="tag ms">aktiv</span>':''}${p.archived?' <span class="tag">abgeschlossen</span>':''}</h3>
+    ${p.desc?`<p>${esc(p.desc)}</p>`:''}<p>${wIds.size} Workshops · ${its.filter(i=>i.kind!=='meilenstein').length} offene Aufgaben · ${its.filter(i=>i.kind==='meilenstein').length} Meilensteine${ov?` · <span class="late">${ov} überfällig</span>`:''}</p>
+    ${p.start||p.end?`<p>Laufzeit: ${p.start?fmtS(p.start):'?'} – ${p.end?fmtS(p.end):'offen'}</p>`:''}</button><button class="btn" data-a="pj-edit" data-id="${esc(p.id)}">Bearbeiten</button></div>`};
+  const act=S.projects.filter(p=>!p.archived),arc=S.projects.filter(p=>p.archived);
+  return `<h2>Projekte<span class="sp"></span><button class="btn pri" data-a="pj-new">+ Projekt</button></h2>
+  <p class="hint" style="margin-top:0">Antippen wählt das aktive Projekt. Alle anderen Seiten zeigen nur dessen Workshops, Aufgaben, Meilensteine, offene Punkte und Rückblick.</p>
+  <div class="pjl" style="margin-top:12px">${act.map(card).join('')||'<p class="empty">Kein aktives Projekt.</p>'}</div>
+  ${arc.length?`<h2>Abgeschlossen</h2><div class="pjl">${arc.map(card).join('')}</div>`:''}`;
 }
 
 function vWorkshops(){
   if(curWs&&ws(curWs))return vWsDetail(ws(curWs));
   curWs=null;
-  const cards=S.workshops.map(w=>{
+  const cards=pW().map(w=>{
     const its=S.items.filter(i=>i.wsId===w.id),open=its.filter(i=>i.status!=='erledigt').length,bl=its.filter(i=>i.status==='blockiert').length;
     const nx=(upcoming().find(u=>u.w.id===w.id)||{}).d;
     return `<button class="wc" data-a="ws-open" data-id="${esc(w.id)}"><h3>${dot(w)}${esc(w.name)}</h3><p>${esc(RHY[w.rhythm]||'')}${nx?' · nächster: '+fmt(nx):''}</p>
@@ -342,11 +389,11 @@ function vWsDetail(w){
   ${list(ids.map(x=>`<li class="row ${x.done?'done':''}"><button class="ck" data-a="id-tog" data-id="${esc(x.id)}" aria-label="Umgesetzt umschalten">${x.done?CHECK:''}</button><button class="tx" data-a="id-edit" data-id="${esc(x.id)}"><b>${esc(x.text)}</b><span class="meta">${fmt(x.date)}</span></button></li>`),'Noch keine Ideen.')}`;
 }
 
-function wsSelect(id,cur){return `<select class="chip" id="${id}" aria-label="Workshop filtern"><option value="">Alle Workshops</option>${S.workshops.map(w=>`<option value="${esc(w.id)}" ${cur===w.id?'selected':''}>${esc(w.name)}</option>`).join('')}</select>`}
+function wsSelect(id,cur){return `<select class="chip" id="${id}" aria-label="Workshop filtern"><option value="">Alle Workshops</option>${pW().map(w=>`<option value="${esc(w.id)}" ${cur===w.id?'selected':''}>${esc(w.name)}</option>`).join('')}</select>`}
 
 function vItems(){
   const u=S.ui;
-  const all=S.items.filter(i=>i.kind!=='meilenstein');
+  const all=pI().filter(i=>i.kind!=='meilenstein');
   let its=all.filter(i=>u.itSt==='alle'||(u.itSt==='offen'?i.status!=='erledigt':i.status===u.itSt));
   if(u.itWs)its=its.filter(i=>i.wsId===u.itWs);
   its.sort(byDue);
@@ -359,7 +406,7 @@ function vItems(){
 
 function vStones(){
   const t=today();
-  let ms=S.items.filter(i=>i.kind==='meilenstein');
+  let ms=pI().filter(i=>i.kind==='meilenstein');
   if(S.ui.ssOnly)ms=ms.filter(i=>i.stepstone);
   ms.sort(byDue);
   const li=ms.map(i=>{const w=ws(i.wsId),past=i.due&&i.due<t;
@@ -375,28 +422,28 @@ function vStones(){
 
 function vPunkte(){
   const u=S.ui,pr={hoch:0,mittel:1,niedrig:2},ord={blockiert:0,'in Arbeit':1,offen:2,erledigt:3};
-  const fb=S.feedback.filter(f=>(!u.fbT||f.type===u.fbT)&&(u.fbDone||f.status!=='erledigt'))
+  const fb=pF().filter(f=>(!u.fbT||f.type===u.fbT)&&(u.fbDone||f.status!=='erledigt'))
     .sort((a,b)=>ord[a.status]-ord[b.status]||(pr[a.prio]??1)-(pr[b.prio]??1)||b.date.localeCompare(a.date));
   return `<h2>Offene Punkte</h2>
   <form class="quick" id="qfb"><input id="qtx" placeholder="Problem, Idee oder Verbesserung…" aria-label="Neuer offener Punkt" autocomplete="off">
   <select id="qty" aria-label="Art">${FBT.map(t=>`<option>${t}</option>`).join('')}</select><button class="btn pri">Hinzufügen</button></form>
-  <div class="chips">${['',...FBT].map(t=>`<button class="chip ${u.fbT===t?'on':''}" data-a="f-fbt" data-id="${t}">${t||'Alle'} (${S.feedback.filter(f=>f.status!=='erledigt'&&(!t||f.type===t)).length})</button>`).join('')}
+  <div class="chips">${['',...FBT].map(t=>`<button class="chip ${u.fbT===t?'on':''}" data-a="f-fbt" data-id="${t}">${t||'Alle'} (${pF().filter(f=>f.status!=='erledigt'&&(!t||f.type===t)).length})</button>`).join('')}
   <button class="chip ${u.fbDone?'on':''}" data-a="f-fbd">Erledigte zeigen</button></div>
   ${list(fb.map(fbRow),'Keine offenen Punkte – gut so.')}`;
 }
 
 function vRueck(){
   const u=S.ui;
-  let L=S.log.slice().reverse();
+  let L=pL().slice().reverse();
   if(u.rbWs)L=L.filter(l=>l.wsId===u.rbWs);
   if(u.rbBlk)L=L.filter(l=>l.ev==='blockiert'||l.ev==='gelöst'||l.ev==='grund');
   L.sort((a,b)=>b.ts.localeCompare(a.ts));
   const days=[];let cur=null;
   for(const l of L){const d=l.ts.slice(0,10);if(!cur||cur.d!==d){cur={d,e:[]};days.push(cur)}cur.e.push(l)}
-  const blkN=S.log.filter(l=>l.ev==='blockiert').length,solved=S.log.filter(l=>l.ev==='gelöst').length;
+  const blkN=pL().filter(l=>l.ev==='blockiert').length,solved=pL().filter(l=>l.ev==='gelöst').length;
   return `<h2>Rückblick</h2>
   <p class="hint" style="margin-top:0">Lückenloses Protokoll aller Statuswechsel, Blockaden und Lösungen – wird nie überschrieben, bleibt auch nach Erledigen oder Löschen erhalten.</p>
-  <div class="stat" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><b>${S.log.length}</b><span>Ereignisse</span></div><div class="${blkN-solved>0?'b':''}"><b>${blkN}</b><span>Blockaden gesamt</span></div><div><b>${solved}</b><span>davon gelöst</span></div></div>
+  <div class="stat" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><b>${pL().length}</b><span>Ereignisse</span></div><div class="${blkN-solved>0?'b':''}"><b>${blkN}</b><span>Blockaden gesamt</span></div><div><b>${solved}</b><span>davon gelöst</span></div></div>
   <div class="chips" style="margin-top:14px"><button class="chip ${!u.rbBlk?'on':''}" data-a="f-rbb" data-id="0">Alle Ereignisse</button><button class="chip ${u.rbBlk?'on':''}" data-a="f-rbb" data-id="1">Nur Blockaden</button>${wsSelect('rbws',u.rbWs)}</div>
   ${days.length?days.map(g=>`<div class="day">${parse(g.d).toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'long',year:'numeric'})}</div>
   <ul class="list">${g.e.map(l=>{const w=ws(l.wsId);return `<li class="row"><button class="tx" data-a="open-ref" data-id="${esc(l.refId)}"><b>${esc(l.title)}</b>
@@ -405,14 +452,15 @@ function vRueck(){
 
 function render(){
   const tab=S.ui.tab;
-  document.getElementById('main').innerHTML=({start:vStart,workshops:vWorkshops,aufgaben:vItems,stepstones:vStones,punkte:vPunkte,rueckblick:vRueck}[tab]||vStart)();
+  document.getElementById('main').innerHTML=({projekte:vProj,start:vStart,workshops:vWorkshops,aufgaben:vItems,stepstones:vStones,punkte:vPunkte,rueckblick:vRueck}[tab]||vStart)();
   document.getElementById('nav').innerHTML=TABS.map(([k,l,p])=>`<button class="tab ${tab===k?'on':''}" data-a="tab" data-id="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>${l}</button>`).join('');
+  const ap=proj(PJ());const hp=document.getElementById('hproj');hp.innerHTML=`<i style="background:${col(ap&&ap.color)}"></i>${esc(ap?ap.name:'Projekt wählen')}`;
   document.getElementById('hsub').textContent=new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
   const sel=document.getElementById('itws');if(sel)sel.onchange=()=>{S.ui.itWs=sel.value;save();render()};
   const rs=document.getElementById('rbws');if(rs)rs.onchange=()=>{S.ui.rbWs=rs.value;save();render()};
   const q=document.getElementById('qfb');
   if(q)q.onsubmit=e=>{e.preventDefault();const tx=document.getElementById('qtx').value.trim();if(!tx)return;
-    const f={id:uid(),type:document.getElementById('qty').value,text:tx,prio:'mittel',area:'',date:today()};
+    const f={id:uid(),projId:PJ(),type:document.getElementById('qty').value,text:tx,prio:'mittel',area:'',date:today()};
     saveEnt('punkt',f,{status:'offen'},true);S.feedback.push(f);save();render();document.getElementById('qtx').focus()};
 }
 
@@ -456,7 +504,7 @@ function toast(msg,undo){const t=document.getElementById('toast');document.getEl
   document.getElementById('tundo').style.display=undo?'':'none';t.classList.add('open');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('open'),5000)}
 document.getElementById('tundo').onclick=()=>{if(undoSnap){S=JSON.parse(undoSnap);undoSnap=null;save();render()}document.getElementById('toast').classList.remove('open')};
 
-const wsOpts=()=>S.workshops.map(w=>[w.id,w.name]);
+const wsOpts=()=>pW().map(w=>[w.id,w.name]);
 const MTF=[{k:'date',l:'Datum',t:'date',req:1},{k:'time',l:'Uhrzeit',t:'time'},{k:'ort',l:'Ort (Raum, Gebäude oder Teams/Online)'},{k:'notes',l:'Notizen',t:'textarea'}];
 const GRUND={k:'grund',l:'Grund der Blockade',t:'textarea',cls:'g',when:['status','blockiert'],ph:'Woran hängt es? Wer/was wird benötigt?'};
 const WSF=[{k:'name',l:'Name',req:1},{k:'color',l:'Farbe',t:'select',o:COLORS},{k:'rhythm',l:'Rhythmus',t:'select',o:Object.entries(RHY)},
@@ -469,21 +517,30 @@ const FBF=[{k:'text',l:'Beschreibung',t:'textarea'},{k:'type',l:'Art',t:'select'
   {k:'status',l:'Status',t:'select',o:STATUS.map(s=>[s,s])},GRUND,
   {k:'prio',l:'Priorität',t:'select',o:[['hoch','hoch'],['mittel','mittel'],['niedrig','niedrig']]},{k:'area',l:'Bereich (z. B. Start, Aufgaben)'}];
 
-function needWs(){if(!S.workshops.length){toast('Bitte zuerst einen Workshop anlegen');return true}}
+const PJF=[{k:'name',l:'Name',req:1},{k:'desc',l:'Kurzbeschreibung',t:'textarea'},{k:'color',l:'Farbe',t:'select',o:COLORS},
+  {k:'start',l:'Start',t:'date'},{k:'end',l:'Geplantes Ende',t:'date'},{k:'archived',l:'Abgeschlossen (wird archiviert, bleibt lesbar)',t:'check'}];
+function needWs(){if(!pW().length){toast('Bitte zuerst einen Workshop anlegen');return true}}
 const go=tab=>{S.ui.tab=tab;if(tab!=='workshops')curWs=null;save();if(location.hash.slice(1)!==tab)location.hash=tab;render();scrollTo(0,0)};
 
 const A={
   tab:go,
   'ws-open':id=>{curWs=id;go('workshops');curWs=id;render()},
+  'pj-sel':id=>{if(!proj(id))return;S.ui.proj=id;S.ui.itWs='';S.ui.rbWs='';curWs=null;go('start')},
+  'pj-new':()=>openForm('Neues Projekt',PJF,{color:COLORS[S.projects.length%COLORS.length][0],start:today()},v=>{const p={id:'p'+uid(),...v};S.projects.push(p);
+    logEv('projekt',{id:p.id,projId:p.id,name:p.name},'angelegt','');S.ui.proj=p.id;S.ui.tab='start';curWs=null}),
+  'pj-edit':id=>{const p=proj(id);if(!p)return;const used=S.workshops.some(w=>w.projId===id)||S.feedback.some(f=>f.projId===id);
+    openForm('Projekt bearbeiten',PJF,p,v=>{if(v.archived!==!!p.archived)logEv('projekt',{id:p.id,projId:p.id,name:v.name},v.archived?'abgeschlossen':'wieder geöffnet','');Object.assign(p,v)},
+      used||S.projects.length<2?null:()=>{S.projects=S.projects.filter(x=>x.id!==id);if(S.ui.proj===id)S.ui.proj=S.projects[0].id},
+      used?'<p class="hint">Projekte mit Inhalten können nicht gelöscht, sondern nur abgeschlossen werden – so bleibt der Rückblick erhalten.</p>':'')},
   'ws-back':()=>{curWs=null;render()},
-  'ws-new':()=>openForm('Neuer Workshop',WSF,{color:COLORS[S.workshops.length%COLORS.length][0],rhythm:'w1',start:today()},v=>{S.workshops.push({id:uid(),...v})}),
+  'ws-new':()=>openForm('Neuer Workshop',WSF,{color:COLORS[pW().length%COLORS.length][0],rhythm:'w1',start:today()},v=>{S.workshops.push({id:uid(),projId:PJ(),...v})}),
   'ws-edit':id=>{const w=ws(id);openForm('Workshop bearbeiten',WSF,w,v=>{Object.assign(w,v)},()=>{
-    const n=S.items.filter(x=>x.wsId===id).length;logEv('workshop',{id:w.id,wsId:'',name:w.name},'gelöscht',`Workshop mit ${n} Einträgen gelöscht`);
+    const n=S.items.filter(x=>x.wsId===id).length;logEv('workshop',{id:w.id,wsId:'',projId:w.projId,name:w.name},'gelöscht',`Workshop mit ${n} Einträgen gelöscht`);
     S.workshops=S.workshops.filter(x=>x.id!==id);for(const k of ['meetings','items','ideas'])S[k]=S[k].filter(x=>x.wsId!==id);curWs=null})},
   'mt-new':()=>{const w=ws(curWs)||{};openForm('Neuer Termin',MTF,{date:nextDates(w,1)[0]||today(),time:w.time||'',ort:w.ort||''},v=>{S.meetings.push({id:uid(),wsId:curWs,...v})})},
   'mt-edit':id=>{const m=S.meetings.find(x=>x.id===id);if(!m)return;openForm('Termin '+fmt(m.date)+(ws(m.wsId)?' · '+ws(m.wsId).name:''),MTF,m,
     v=>{Object.assign(m,v)},()=>{S.meetings=S.meetings.filter(x=>x.id!==id)})},
-  'it-new':k=>{if(needWs())return;k=k==='meilenstein'?'meilenstein':'aufgabe';const w=curWs&&S.ui.tab==='workshops'?curWs:(S.ui.itWs||S.workshops[0].id);
+  'it-new':k=>{if(needWs())return;k=k==='meilenstein'?'meilenstein':'aufgabe';const w=curWs&&S.ui.tab==='workshops'?curWs:((ws(S.ui.itWs)&&ws(S.ui.itWs).projId===PJ()?S.ui.itWs:'')||pW()[0].id);
     openForm(k==='meilenstein'?'Neuer Meilenstein':'Neue Aufgabe',itFields(w),{wsId:w,kind:k,status:'offen',also:[]},v=>{const o={id:uid()};if(v.kind!=='meilenstein'){v.stepstone=false;v.also=[]}v.also=(v.also||[]).filter(a=>a!==v.wsId);
       const r=saveEnt('item',o,v,true);if(r)return r;S.items.push(o)})},
   'it-edit':id=>{const i=S.items.find(x=>x.id===id);if(!i)return;openForm(i.kind==='meilenstein'?'Meilenstein bearbeiten':'Aufgabe bearbeiten',itFields(i.wsId),i,v=>{if(v.kind!=='meilenstein'){v.stepstone=false;v.also=[]}v.also=(v.also||[]).filter(a=>a!==v.wsId);return saveEnt('item',i,v,false)},
@@ -513,7 +570,7 @@ async function deriveKey(pw,salt,iter){const k=await crypto.subtle.importKey('ra
   return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
 async function encryptTxt(txt,pw){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),iter=310000;
   const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},await deriveKey(pw,salt,iter),new TextEncoder().encode(txt));
-  return JSON.stringify({format:'s4begleiter-enc',v:1,app:'SAP S/4HANA - Projektbegleiter',created:nowTs(),kdf:'PBKDF2-SHA256',iter,cipher:'AES-256-GCM',salt:b64(salt),iv:b64(iv),data:b64(ct)})}
+  return JSON.stringify({format:'s4begleiter-enc',v:1,app:'Projektbegleiter',created:nowTs(),kdf:'PBKDF2-SHA256',iter,cipher:'AES-256-GCM',salt:b64(salt),iv:b64(iv),data:b64(ct)})}
 async function decryptTxt(o,pw){const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(o.iv)},await deriveKey(pw,unb64(o.salt),o.iter||310000),unb64(o.data));return new TextDecoder().decode(pt)}
 
 function openSettings(){
@@ -548,7 +605,7 @@ function openSettings(){
   document.getElementById('sdl').onclick=async e=>{const pw=document.getElementById('spw').value,pw2=document.getElementById('spw2').value;
     if(pw.length<8)return msg('Bitte ein Passwort mit mindestens 8 Zeichen eingeben.');if(pw!==pw2)return msg('Die Passwörter stimmen nicht überein.');
     if(!(window.crypto&&crypto.subtle))return msg('Verschlüsselung ist hier nicht verfügbar (nur über https).');
-    e.target.disabled=true;msg('Verschlüssele …');try{const enc=await encryptTxt(json,pw);await saveFile(enc,`s4hana-projektbegleiter-${today()}-verschluesselt.json`)}catch(err){msg('Verschlüsselung fehlgeschlagen.')}e.target.disabled=false};
+    e.target.disabled=true;msg('Verschlüssele …');try{const enc=await encryptTxt(json,pw);await saveFile(enc,`projektbegleiter-${today()}-verschluesselt.json`)}catch(err){msg('Verschlüsselung fehlgeschlagen.')}e.target.disabled=false};
   document.getElementById('scp').onclick=async()=>{try{await navigator.clipboard.writeText(json);msg('Unverschlüsselt in die Zwischenablage kopiert.')}
     catch(e){const ta=document.getElementById('sjs');ta.value=json;ta.select();msg('Kopieren blockiert – Text steht im Feld „JSON einfügen“, bitte manuell kopieren.')}};
   const apply=d=>{if(!d||!Array.isArray(d.workshops))return msg('Ungültige Datei bzw. ungültiger Text.');safety();snap();
