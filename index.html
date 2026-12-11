@@ -177,7 +177,7 @@ h2.flash{border-radius:8px}
 .rtd{position:absolute;top:0;bottom:0;border-left:2px dashed var(--late);opacity:.8}
 .rmh{display:grid;grid-template-columns:220px var(--tw);background:var(--soft);font-size:12px;color:var(--mut)}
 .rmh .ms{position:relative;height:28px}.rmh .ms span{position:absolute;top:6px;border-left:1px solid var(--line);padding-left:4px;white-space:nowrap}
-.tag.Entscheidung{background:light-dark(#e9e3ff,#30265e)}.tag.Planung{background:light-dark(#dff1ff,#123d63)}.tag.Ausführung{background:var(--ok)}.tag.Termin{background:light-dark(#fff3dc,#4a3510)}
+.tag.Entscheidung{background:light-dark(#e9e3ff,#30265e)}.tag.Planung{background:light-dark(#dff1ff,#123d63)}.tag.Ausführung,.tag.begonnen{background:var(--ok)}.tag.Termin{background:light-dark(#fff3dc,#4a3510)}
 .search{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);font-size:16px;margin:4px 0 10px}
 #printarea{display:none}
 @media print{body>*:not(#printarea){display:none!important}#printarea{display:block}}
@@ -218,7 +218,7 @@ window.addEventListener('error',function(e){var m=document.getElementById('main'
    Programm und Daten sind getrennt. Die Daten liegen IMMER unter demselben Schlüssel (KEY).
    Ein Update ändert nur dieses Programm. Beim Start wird der Datenstand nur ERGÄNZT (migrate),
    nie gelöscht. Vor jeder Umstellung (Schema-Wechsel) und einmal täglich wird eine Sicherung angelegt. */
-const KEY='s4begleiter.v1',SCHEMA=5,APPVER='3.2';
+const KEY='s4begleiter.v1',SCHEMA=6,APPVER='3.3';
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const parse=s=>{const [y,m,d]=String(s).slice(0,10).split('-').map(Number);return new Date(y,m-1,d)};
@@ -244,7 +244,8 @@ function migrate(d){ // nur ergänzen – niemals Daten entfernen
   if(!d.projects.length)d.projects.push({id:'p'+uid(),name:'Mein Projekt',desc:'',color:'#2f7fd6',start:'',end:'',archived:false,mode:'workshops',l1:'',l2:''});
   for(const pr of d.projects){if(!pr.mode)pr.mode='workshops';if(pr.l1==null)pr.l1='';if(pr.l2==null)pr.l2=''}
   for(const w of d.workshops){if(w.parentId==null)w.parentId='';if(w.contactId==null)w.contactId=''}
-  for(const i of d.items){if(i.start==null)i.start='';if(i.pred==null)i.pred='';if(i.personId==null)i.personId=''}
+  for(const i of d.items){if(i.start==null)i.start='';if(i.pred==null)i.pred='';if(i.personId==null)i.personId='';
+    if(i.doneOn==null){const e=i.status==='erledigt'&&d.log.filter(l=>l.refId===i.id&&l.ev==='erledigt').pop();i.doneOn=e?e.ts.slice(0,10):''}}
   {const pm={};for(const pr of d.projects)pm[pr.id]=pr.mode;
    for(const w of d.workshops)if(!w.typ)w.typ=pm[w.projId]==='bereiche'?(w.parentId?'Fachbereich':'Geschäftsbereich'):'Workshop';
    for(const c of d.contacts)if(c.orgId==null){const g=d.workshops.find(w=>w.contactId===c.id);c.orgId=g?g.id:''}}
@@ -314,7 +315,7 @@ const WARN='<svg class="wi" width="18" height="18" viewBox="0 0 24 24" fill="non
 const dot=w=>`<i class="dot" style="background:${col(w&&w.color)}"></i>`;
 
 /* ===== Verlauf / Archiv ===== */
-function logEv(ref,o,ev,text){S.log.push({id:uid(),ts:nowTs(),ref,kind:ref==='item'?o.kind:ref,refId:o.id,wsId:o.wsId||'',projId:o.projId||(ws(o.wsId)||{}).projId||S.ui.proj,title:o.title||o.text||o.name||'',ev,text:text||''})}
+function logEv(ref,o,ev,text,date){S.log.push({id:uid(),ts:(date&&/^\d{4}-\d\d-\d\d$/.test(date)&&date!==today())?date+' 00:00':nowTs(),ref,kind:ref==='item'?o.kind:ref,refId:o.id,wsId:o.wsId||'',projId:o.projId||(ws(o.wsId)||{}).projId||S.ui.proj,title:o.title||o.text||o.name||'',ev,text:text||''})}
 const histOf=id=>S.log.filter(l=>l.refId===id).sort((a,b)=>a.ts.localeCompare(b.ts));
 function applyStatus(ref,o,nw,g){
   const old=o.status||'offen';g=(g||'').trim();nw=nw||old;
@@ -323,7 +324,8 @@ function applyStatus(ref,o,nw,g){
       const d=b?dayDiff(today(),b.ts):null;
       logEv(ref,o,'gelöst',`Blockade aufgehoben${d==null?'':d===0?' am selben Tag':` nach ${d} ${d===1?'Tag':'Tagen'}`} – Grund war: ${o.grund||'–'}`)}
     if(nw==='blockiert')logEv(ref,o,'blockiert',g);
-    else logEv(ref,o,nw==='erledigt'?'erledigt':(old==='erledigt'?'wieder geöffnet':'status'),`${old} → ${nw}`);
+    else if(nw==='erledigt'){if(!o.doneOn)o.doneOn=today();logEv(ref,o,'erledigt',`${old} → erledigt`,o.doneOn)}
+    else {if(old==='erledigt')o.doneOn='';logEv(ref,o,old==='erledigt'?'wieder geöffnet':'status',`${old} → ${nw}`)}
   }else if(nw==='blockiert'&&g!==(o.grund||''))logEv(ref,o,'grund',g);
   o.status=nw;o.grund=nw==='blockiert'?g:'';
   if(ref==='punkt')o.done=nw==='erledigt';
@@ -331,8 +333,17 @@ function applyStatus(ref,o,nw,g){
 function saveEnt(ref,o,v,isNew){
   if(v.status==='blockiert'&&!(v.grund||'').trim())return 'Bitte einen Grund für die Blockade angeben.';
   const {status,grund,...rest}=v;Object.assign(o,rest);
+  const prevDone=o.doneOn;
   if(isNew){o.status='offen';o.grund='';logEv(ref,o,'angelegt','')}
+  if(status==='erledigt'&&!o.doneOn)o.doneOn=today();
   applyStatus(ref,o,status,grund);
+  if(ref==='item'){const h=histOf(o.id);
+    // Beginn in der Vergangenheit -> Ereignis mit dem echten Datum
+    const bg=h.find(l=>l.ev==='begonnen');
+    if(o.start&&o.kind!=='meilenstein'&&o.start<=today()){if(bg)bg.ts=o.start+(o.start===today()?bg.ts.slice(10):' 00:00');else logEv(ref,o,'begonnen','Beginn laut Aufgabe',o.start)}
+    else if(bg&&(!o.start||o.start>today()))S.log=S.log.filter(l=>l!==bg);
+    // Erledigt-Datum nachträglich geändert -> Ereignis anpassen
+    if(o.status==='erledigt'&&o.doneOn&&prevDone&&prevDone!==o.doneOn){const e=h.filter(l=>l.ev==='erledigt').pop();if(e)e.ts=o.doneOn+(o.doneOn===today()?e.ts.slice(10):' 00:00')}}
 }
 function memo(o){ // aktuelle Blockade + Rückblick auf frühere Blockaden
   const h=histOf(o.id);let out='';
@@ -408,7 +419,9 @@ function reportHtml(){
   const over=its.filter(i=>i.status!=='erledigt'&&i.due&&i.due<t).sort(byDue),blk=its.filter(i=>i.status==='blockiert');
   const ms=its.filter(i=>i.kind==='meilenstein'&&i.status!=='erledigt').sort(byDue).slice(0,6);
   const L=pL().filter(l=>l.ts.slice(0,10)>=since);
-  const fin=L.filter(l=>l.ev==='erledigt'),nb=L.filter(l=>l.manual).sort((a,b)=>a.ts.localeCompare(b.ts));
+  const fin=its.filter(i=>i.status==='erledigt'&&(i.doneOn||'')>=since).sort((a,b)=>a.doneOn.localeCompare(b.doneOn));
+  const run=its.filter(i=>i.kind!=='meilenstein'&&i.status!=='erledigt'&&i.status!=='blockiert'&&i.start&&i.start<=t).sort((a,b)=>a.start.localeCompare(b.start));
+  const nb=L.filter(l=>l.manual).sort((a,b)=>a.ts.localeCompare(b.ts));
   const up=upcoming().slice(0,6);
   const grp=(isB()?tops().flatMap(tp=>[tp,...kids(tp.id)]):pW());
   const AMPT={rot:'rot',gelb:'gelb',gruen:'grün',grau:'–'};
@@ -420,10 +433,11 @@ function reportHtml(){
   <table style="width:100%;border-collapse:collapse;margin-top:14px;text-align:center"><tr>${[[pct+' %','Gesamtfortschritt'],[fin.length,'erledigt im Zeitraum'],[tasks.length-done,'offene Aufgaben'],[blk.length,'blockiert'],[over.length,'überfällig']].map(([v,l])=>`<td style="padding:8px;border:1px solid #dde5ee"><div style="font-size:24px;font-weight:700">${v}</div><div style="font-size:12px;color:#566a80">${l}</div></td>`).join('')}</tr></table>
   ${sec('Stand je '+(isB()?'Beteiligtem':'Workshop'),grp.length?`<table style="width:100%;border-collapse:collapse;font-size:13px"><tr style="text-align:left;color:#566a80"><th ${td}>Ampel</th><th ${td}>Name</th><th ${td}>Ansprechpartner</th><th ${td}>Fortschritt</th><th ${td}>offen</th><th ${td}>blockiert</th></tr>${grp.map(w=>{const s=gStats(w),c=contact(w.contactId);return `<tr><td ${td}><span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${AMP[s.amp]}"></span> ${AMPT[s.amp]}</td><td ${td}>${w.parentId?'&nbsp;&nbsp;› ':'<b>'}${esc(w.name)}${w.parentId?'':'</b>'}${isB()?` <span style="color:#566a80;font-size:11px">${esc(TYP(w))}</span>`:''}</td><td ${td}>${c?esc(c.name)+(c.rolle?' ('+esc(c.rolle)+')':''):persOf(w.id).slice(0,2).map(x=>esc(x.name)).join(', ')}</td><td ${td}>${s.n?s.pct+' %':'–'}</td><td ${td}>${s.open}</td><td ${td}>${s.blk||''}</td></tr>`}).join('')}</table>`:'')}
   ${sec('Blockaden – wo hängt es',ul(blk.map(i=>`<li><b>${esc(i.title)}</b> (${esc(wName(ws(i.wsId)))}): ${esc(i.grund||'')}</li>`)))}
+  ${sec('Laufende Aufgaben',ul(run.map(i=>{const pp=contact(i.personId);return `<li><b>${esc(i.title)}</b> – seit ${fmtS(i.start)} (${dayDiff(t,i.start)} Tage)${i.due?', fällig '+fmtS(i.due):''} · ${esc(wName(ws(i.wsId)))}${pp?' · '+esc(pp.name):i.owner?' · '+esc(i.owner):''} · ${esc(i.status)}</li>`})))}
   ${sec('Überfällig',ul(over.map(i=>`<li><b>${esc(i.title)}</b> – fällig ${fmtS(i.due)} (${esc(wName(ws(i.wsId)))})${i.owner?', '+esc(i.owner):''}</li>`)))}
   ${sec('Nächste Meilensteine',ul(ms.map(i=>{const pre=waits(i);return `<li><b>${fmtS(i.due)||'ohne Datum'}</b> – ${esc(i.title)}${i.stepstone?' (übergreifend)':''}${pre?` – wartet auf: ${esc(pre.title)}`:''}</li>`})))}
   ${sec('Entscheidungen und Notizen im Zeitraum',ul(nb.map(l=>{const c=contact(l.contactId);return `<li><b>${fmtS(l.ts)} · ${esc(l.ev)}:</b> ${esc(l.title)}${c?' – '+esc(c.name):''}${l.text?`<br><span style="color:#566a80">${esc(l.text)}</span>`:''}</li>`})))}
-  ${sec('Erledigt im Zeitraum',ul(fin.map(l=>`<li>${fmtS(l.ts)} – ${esc(l.title)}</li>`)))}
+  ${sec('Erledigt im Zeitraum',ul(fin.map(i=>`<li><b>${fmtS(i.doneOn)}</b> – ${esc(i.title)}${ws(i.wsId)?' ('+esc(wName(ws(i.wsId)))+')':''}${i.start?' · begonnen '+fmtS(i.start):''}</li>`)))}
   ${sec('Nächste Termine',ul(up.map(x=>`<li>${fmt(x.d)}${x.time?' '+esc(x.time)+' Uhr':''} – ${esc(x.w.name)}${x.ort?', '+esc(x.ort):''}</li>`)))}
   <p style="margin-top:28px;font-size:11px;color:#8a99ab">Erstellt mit Projektbegleiter · ${nowTs()}</p></div>`;
 }
@@ -602,7 +616,7 @@ function vRueck(){
   let L=pL().map(l=>({...l}));
   for(const m of pM())L.push({id:'mt'+m.id,refId:m.id,ts:m.date+' '+(m.time||'00:00'),ev:'Termin',kind:'termin',wsId:m.wsId,title:'Termin'+(ws(m.wsId)?' · '+ws(m.wsId).name:''),text:[m.ort?'Ort: '+m.ort:'',m.notes||''].filter(Boolean).join('\n'),mt:1});
   if(u.rbWs){const st=new Set(subtree(u.rbWs));L=L.filter(l=>st.has(l.wsId))}
-  const ART={'':null,Entscheidung:['Entscheidung'],Planung:['Planung'],Ausführung:['Ausführung','erledigt'],Termin:['Termin'],Blockaden:['blockiert','gelöst','grund'],Info:['Info','Problem']};
+  const ART={'':null,Entscheidung:['Entscheidung'],Planung:['Planung'],Ausführung:['Ausführung','begonnen','erledigt'],Termin:['Termin'],Blockaden:['blockiert','gelöst','grund'],Info:['Info','Problem']};
   if(u.rbArt&&ART[u.rbArt])L=L.filter(l=>ART[u.rbArt].includes(l.ev));
   if(q)L=L.filter(l=>[l.title,l.text,l.ev,(contact(l.contactId)||{}).name,wName(ws(l.wsId))].join(' ').toLowerCase().includes(q));
   L.sort((a,b)=>b.ts.localeCompare(a.ts));
@@ -691,7 +705,7 @@ function wsFields(selfId){
 function itFields(wsId,selfId){const preds=[['','– kein Vorgänger –'],...pI().filter(x=>x.id!==selfId).sort(byDue).map(x=>[x.id,(x.kind==='meilenstein'?'◆ ':'')+x.title+(ws(x.wsId)?' ('+wName(ws(x.wsId))+')':'')])];
   return [{k:'title',l:'Titel',req:1},{k:'wsId',l:isB()?'Beteiligter (Geschäfts-/Fachbereich oder Extern)':'Workshop',t:'select',o:wsOpts()},
   {k:'kind',l:'Typ',t:'select',o:[['aufgabe','Aufgabe'],['meilenstein','Meilenstein']]},{k:'status',l:'Status',t:'select',o:STATUS.map(s=>[s,s])},GRUND,
-  {k:'personId',l:'Verantwortliche Person',t:'select',o:[['','– keine –'],...pC().map(c=>[c.id,c.name+(c.orgId&&ws(c.orgId)?' ('+ws(c.orgId).name+')':'')])]},{k:'owner',l:'Verantwortlich (Freitext, falls keine Person angelegt)'},{k:'start',l:'Beginn (für die Roadmap)',t:'date',when:['kind','aufgabe']},{k:'due',l:'Fällig am / Ende',t:'date'},{k:'pred',l:'Vorgänger – wartet auf',t:'select',o:preds},{k:'stepstone',l:'Übergreifend (betrifft mehrere '+GRP()+')',t:'check',when:['kind','meilenstein']},
+  {k:'personId',l:'Verantwortliche Person',t:'select',o:[['','– keine –'],...pC().map(c=>[c.id,c.name+(c.orgId&&ws(c.orgId)?' ('+ws(c.orgId).name+')':'')])]},{k:'owner',l:'Verantwortlich (Freitext, falls keine Person angelegt)'},{k:'start',l:'Beginn (für die Roadmap)',t:'date',when:['kind','aufgabe']},{k:'due',l:'Fällig am / Ende',t:'date'},{k:'doneOn',l:'Erledigt am',t:'date',when:['status','erledigt']},{k:'pred',l:'Vorgänger – wartet auf',t:'select',o:preds},{k:'stepstone',l:'Übergreifend (betrifft mehrere '+GRP()+')',t:'check',when:['kind','meilenstein']},
   {k:'also',l:'Betrifft auch',t:'multi',when:['kind','meilenstein'],o:wsOpts().filter(([id])=>id!==wsId)},{k:'note',l:'Notiz',t:'textarea',ph:'Ein Punkt pro Zeile – bei Meilensteinen erscheint jede Zeile als Listenpunkt in der Übersicht'}]}
 const FBF=[{k:'text',l:'Beschreibung',t:'textarea'},{k:'type',l:'Art',t:'select',o:FBT.map(t=>[t,t])},
   {k:'status',l:'Status',t:'select',o:STATUS.map(s=>[s,s])},GRUND,
